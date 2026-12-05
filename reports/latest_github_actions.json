@@ -7,11 +7,11 @@
     "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
     "tz_server": "UTC",
     "commit_app": "daeb81c",
-    "waktu_mulai_wib": "2026-12-04 18:28",
-    "durasi_total_s": 77.7,
+    "waktu_mulai_wib": "2026-12-05 11:08",
+    "durasi_total_s": 39.9,
     "tema": "indonesia",
-    "tanggal_mulai": "2026-12-02",
-    "tanggal_akhir": "2026-12-04",
+    "tanggal_mulai": "2026-12-03",
+    "tanggal_akhir": "2026-12-05",
     "halaman": 1,
     "sampel_konten": 3,
     "ambang": {
@@ -24,7 +24,7 @@
     {
       "sumber": "CNBC Indonesia",
       "error": null,
-      "durasi_scrape_s": 1.75,
+      "durasi_scrape_s": 1.4,
       "jumlah_artikel": 10,
       "link_unik": 10,
       "pct_judul_link_lengkap": 100.0,
@@ -34,19 +34,19 @@
         "pct_dalam_rentang": 100.0,
         "pct_tanggal_masa_depan": 0.0,
         "tanggal_min": "2026-12-03T10:05:31",
-        "tanggal_maks": "2026-12-04T15:55:27",
+        "tanggal_maks": "2026-12-04T21:59:00",
         "contoh_tanggal": [
           {
-            "tanggal_teks": "2026/12/04 15:55:27",
-            "tanggal_parse": "2026-12-04T15:55:27"
+            "tanggal_teks": "2026/12/04 21:59:00",
+            "tanggal_parse": "2026-12-04T21:59:00"
           },
           {
-            "tanggal_teks": "2026/12/04 14:20:00",
-            "tanggal_parse": "2026-12-04T14:20:00"
+            "tanggal_teks": "2026/12/04 20:30:20",
+            "tanggal_parse": "2026-12-04T20:30:20"
           },
           {
-            "tanggal_teks": "2026/12/04 13:23:00",
-            "tanggal_parse": "2026-12-04T13:23:00"
+            "tanggal_teks": "2026/12/04 09:30:05",
+            "tanggal_parse": "2026-12-04T09:30:05"
           }
         ]
       },
@@ -57,13 +57,13 @@
           "dari_search": 3,
           "fetch_halaman": 0
         },
-        "panjang_rata": 5792,
+        "panjang_rata": 2835,
         "durasi_rata_s": null,
         "contoh_gagal": [],
         "pct_berhasil": 100.0
       },
       "durasi_konten_s": 0.0,
-      "durasi_s": 1.75,
+      "durasi_s": 1.4,
       "http": {
         "request_total": 1,
         "request_gagal": 0,
@@ -71,9 +71,9 @@
           "200": 1
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 91.8,
-        "latensi_rata_s": 0.398,
-        "latensi_maks_s": 0.398,
+        "total_kb": 79.1,
+        "latensi_rata_s": 0.404,
+        "latensi_maks_s": 0.404,
         "contoh_url_gagal": []
       },
       "log_scraper": [],
@@ -83,7 +83,7 @@
     {
       "sumber": "CNN Indonesia",
       "error": null,
-      "durasi_scrape_s": 1.75,
+      "durasi_scrape_s": 1.72,
       "jumlah_artikel": 10,
       "link_unik": 10,
       "pct_judul_link_lengkap": 100.0,
@@ -92,20 +92,20 @@
         "pct_tanggal_terbaca": 100.0,
         "pct_dalam_rentang": 100.0,
         "pct_tanggal_masa_depan": 0.0,
-        "tanggal_min": "2026-12-02T09:40:24",
-        "tanggal_maks": "2026-12-04T18:17:53",
+        "tanggal_min": "2026-12-03T14:20:27",
+        "tanggal_maks": "2026-12-05T07:30:13",
         "contoh_tanggal": [
           {
-            "tanggal_teks": "2026/12/04 15:56:28",
-            "tanggal_parse": "2026-12-04T15:56:28"
+            "tanggal_teks": "2026/12/05 07:30:13",
+            "tanggal_parse": "2026-12-05T07:30:13"
           },
           {
-            "tanggal_teks": "2026/12/04 18:17:53",
-            "tanggal_parse": "2026-12-04T18:17:53"
+            "tanggal_teks": "2026/12/04 20:00:30",
+            "tanggal_parse": "2026-12-04T20:00:30"
           },
           {
-            "tanggal_teks": "2026/12/04 16:01:11",
-            "tanggal_parse": "2026-12-04T16:01:11"
+            "tanggal_teks": "2026/12/04 08:15:11",
+            "tanggal_parse": "2026-12-04T08:15:11"
           }
         ]
       },
@@ -116,13 +116,13 @@
           "dari_search": 3,
           "fetch_halaman": 0
         },
-        "panjang_rata": 3349,
+        "panjang_rata": 2141,
         "durasi_rata_s": null,
         "contoh_gagal": [],
         "pct_berhasil": 100.0
       },
       "durasi_konten_s": 0.0,
-      "durasi_s": 1.75,
+      "durasi_s": 1.72,
       "http": {
         "request_total": 1,
         "request_gagal": 0,
@@ -130,9 +130,9 @@
           "200": 1
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 129.4,
-        "latensi_rata_s": 0.671,
-        "latensi_maks_s": 0.671,
+        "total_kb": 108.1,
+        "latensi_rata_s": 0.88,
+        "latensi_maks_s": 0.88,
         "contoh_url_gagal": []
       },
       "log_scraper": [],
@@ -142,7 +142,7 @@
     {
       "sumber": "Detik",
       "error": null,
-      "durasi_scrape_s": 2.7,
+      "durasi_scrape_s": 2.88,
       "jumlah_artikel": 12,
       "link_unik": 12,
       "pct_judul_link_lengkap": 100.0,
@@ -152,19 +152,19 @@
         "pct_dalam_rentang": 100.0,
         "pct_tanggal_masa_depan": 0.0,
         "tanggal_min": "2026-12-03T12:42:39",
-        "tanggal_maks": "2026-12-04T11:22:40",
+        "tanggal_maks": "2026-12-05T04:06:46",
         "contoh_tanggal": [
           {
-            "tanggal_teks": "Jumat, 04 Des 2026 18:22 WIB",
-            "tanggal_parse": "2026-12-04T11:22:40"
+            "tanggal_teks": "Sabtu, 05 Des 2026 11:06 WIB",
+            "tanggal_parse": "2026-12-05T04:06:46"
           },
           {
-            "tanggal_teks": "Jumat, 04 Des 2026 18:15 WIB",
-            "tanggal_parse": "2026-12-04T11:15:39"
+            "tanggal_teks": "Sabtu, 05 Des 2026 11:05 WIB",
+            "tanggal_parse": "2026-12-05T04:05:51"
           },
           {
-            "tanggal_teks": "Jumat, 04 Des 2026 18:11 WIB",
-            "tanggal_parse": "2026-12-04T11:11:33"
+            "tanggal_teks": "Sabtu, 05 Des 2026 11:01 WIB",
+            "tanggal_parse": "2026-12-05T04:01:16"
           }
         ]
       },
@@ -175,13 +175,13 @@
           "dari_search": 0,
           "fetch_halaman": 3
         },
-        "panjang_rata": 4340,
-        "durasi_rata_s": 10.34,
+        "panjang_rata": 4541,
+        "durasi_rata_s": 2.29,
         "contoh_gagal": [],
         "pct_berhasil": 100.0
       },
-      "durasi_konten_s": 31.01,
-      "durasi_s": 33.71,
+      "durasi_konten_s": 6.87,
+      "durasi_s": 9.75,
       "http": {
         "request_total": 4,
         "request_gagal": 0,
@@ -189,9 +189,9 @@
           "200": 4
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 926.2,
-        "latensi_rata_s": 7.283,
-        "latensi_maks_s": 26.394,
+        "total_kb": 984.8,
+        "latensi_rata_s": 1.204,
+        "latensi_maks_s": 1.82,
         "contoh_url_gagal": []
       },
       "log_scraper": [],
@@ -201,130 +201,7 @@
     {
       "sumber": "Kompas",
       "error": null,
-      "durasi_scrape_s": 2.92,
-      "jumlah_artikel": 20,
-      "link_unik": 20,
-      "pct_judul_link_lengkap": 100.0,
-      "pct_ada_ringkasan_redaksi": 0.0,
-      "tanggal": {
-        "pct_tanggal_terbaca": 100.0,
-        "pct_dalam_rentang": 20.0,
-        "pct_tanggal_masa_depan": 0.0,
-        "tanggal_min": "2026-11-06T00:00:00",
-        "tanggal_maks": "2026-12-04T00:00:00",
-        "contoh_tanggal": [
-          {
-            "tanggal_teks": "4 Desember 2026",
-            "tanggal_parse": "2026-12-04T00:00:00"
-          },
-          {
-            "tanggal_teks": "29 November 2026",
-            "tanggal_parse": "2026-11-29T00:00:00"
-          },
-          {
-            "tanggal_teks": "26 November 2026",
-            "tanggal_parse": "2026-11-26T00:00:00"
-          }
-        ]
-      },
-      "konten": {
-        "diuji": 3,
-        "berhasil": 3,
-        "sumber_konten": {
-          "dari_search": 0,
-          "fetch_halaman": 3
-        },
-        "panjang_rata": 2768,
-        "durasi_rata_s": 3.03,
-        "contoh_gagal": [],
-        "pct_berhasil": 100.0
-      },
-      "durasi_konten_s": 9.1,
-      "durasi_s": 12.02,
-      "http": {
-        "request_total": 4,
-        "request_gagal": 0,
-        "status_http": {
-          "200": 4
-        },
-        "terdeteksi_blokir": 0,
-        "total_kb": 1736.2,
-        "latensi_rata_s": 1.943,
-        "latensi_maks_s": 2.085,
-        "contoh_url_gagal": []
-      },
-      "log_scraper": [],
-      "status": "menurun",
-      "alasan": [
-        "Hanya 20.0% tanggal dalam rentang"
-      ]
-    },
-    {
-      "sumber": "Republika",
-      "error": null,
-      "durasi_scrape_s": 1.73,
-      "jumlah_artikel": 24,
-      "link_unik": 24,
-      "pct_judul_link_lengkap": 100.0,
-      "pct_ada_ringkasan_redaksi": 100.0,
-      "tanggal": {
-        "pct_tanggal_terbaca": 100.0,
-        "pct_dalam_rentang": 54.2,
-        "pct_tanggal_masa_depan": 41.7,
-        "tanggal_min": "2026-12-01T00:00:00",
-        "tanggal_maks": "2026-12-23T00:00:00",
-        "contoh_tanggal": [
-          {
-            "tanggal_teks": "1 jam yang lalu",
-            "tanggal_parse": "2026-12-01T00:00:00"
-          },
-          {
-            "tanggal_teks": "2 jam yang lalu",
-            "tanggal_parse": "2026-12-02T00:00:00"
-          },
-          {
-            "tanggal_teks": "3 jam yang lalu",
-            "tanggal_parse": "2026-12-03T00:00:00"
-          }
-        ]
-      },
-      "konten": {
-        "diuji": 3,
-        "berhasil": 3,
-        "sumber_konten": {
-          "dari_search": 0,
-          "fetch_halaman": 3
-        },
-        "panjang_rata": 19451,
-        "durasi_rata_s": 2.39,
-        "contoh_gagal": [],
-        "pct_berhasil": 100.0
-      },
-      "durasi_konten_s": 7.18,
-      "durasi_s": 8.91,
-      "http": {
-        "request_total": 4,
-        "request_gagal": 0,
-        "status_http": {
-          "200": 4
-        },
-        "terdeteksi_blokir": 0,
-        "total_kb": 784.9,
-        "latensi_rata_s": 1.012,
-        "latensi_maks_s": 1.505,
-        "contoh_url_gagal": []
-      },
-      "log_scraper": [],
-      "status": "menurun",
-      "alasan": [
-        "Hanya 54.2% tanggal dalam rentang",
-        "41.7% tanggal di masa depan (salah parse / zona waktu)"
-      ]
-    },
-    {
-      "sumber": "Liputan6",
-      "error": null,
-      "durasi_scrape_s": 2.19,
+      "durasi_scrape_s": 1.32,
       "jumlah_artikel": 0,
       "link_unik": 0,
       "pct_judul_link_lengkap": null,
@@ -350,7 +227,116 @@
         "pct_berhasil": null
       },
       "durasi_konten_s": 0.0,
-      "durasi_s": 2.19,
+      "durasi_s": 1.32,
+      "http": {
+        "request_total": 1,
+        "request_gagal": 0,
+        "status_http": {
+          "202": 1
+        },
+        "terdeteksi_blokir": 0,
+        "total_kb": 2.3,
+        "latensi_rata_s": 0.113,
+        "latensi_maks_s": 0.113,
+        "contoh_url_gagal": []
+      },
+      "log_scraper": [
+        "⚠️ HTTP 202: https://search.kompas.com/search?q=indonesia&page=1"
+      ],
+      "status": "kosong_mencurigakan",
+      "alasan": [
+        "Request berhasil tapi 0 artikel -- kemungkinan selector/format respons berubah"
+      ]
+    },
+    {
+      "sumber": "Republika",
+      "error": null,
+      "durasi_scrape_s": 1.55,
+      "jumlah_artikel": 25,
+      "link_unik": 25,
+      "pct_judul_link_lengkap": 100.0,
+      "pct_ada_ringkasan_redaksi": 100.0,
+      "tanggal": {
+        "pct_tanggal_terbaca": 100.0,
+        "pct_dalam_rentang": 100.0,
+        "pct_tanggal_masa_depan": 0.0,
+        "tanggal_min": "2026-12-03T11:59:00",
+        "tanggal_maks": "2026-12-05T10:04:00",
+        "contoh_tanggal": [
+          {
+            "tanggal_teks": "05 December 2026, 10:04",
+            "tanggal_parse": "2026-12-05T10:04:00"
+          },
+          {
+            "tanggal_teks": "05 December 2026, 06:29",
+            "tanggal_parse": "2026-12-05T06:29:00"
+          },
+          {
+            "tanggal_teks": "04 December 2026, 21:22",
+            "tanggal_parse": "2026-12-04T21:22:00"
+          }
+        ]
+      },
+      "konten": {
+        "diuji": 3,
+        "berhasil": 3,
+        "sumber_konten": {
+          "dari_search": 0,
+          "fetch_halaman": 3
+        },
+        "panjang_rata": 21962,
+        "durasi_rata_s": 1.78,
+        "contoh_gagal": [],
+        "pct_berhasil": 100.0
+      },
+      "durasi_konten_s": 5.34,
+      "durasi_s": 6.89,
+      "http": {
+        "request_total": 4,
+        "request_gagal": 0,
+        "status_http": {
+          "200": 4
+        },
+        "terdeteksi_blokir": 0,
+        "total_kb": 796.4,
+        "latensi_rata_s": 0.682,
+        "latensi_maks_s": 0.875,
+        "contoh_url_gagal": []
+      },
+      "log_scraper": [],
+      "status": "ok",
+      "alasan": []
+    },
+    {
+      "sumber": "Liputan6",
+      "error": null,
+      "durasi_scrape_s": 1.88,
+      "jumlah_artikel": 0,
+      "link_unik": 0,
+      "pct_judul_link_lengkap": null,
+      "pct_ada_ringkasan_redaksi": null,
+      "tanggal": {
+        "pct_tanggal_terbaca": null,
+        "pct_dalam_rentang": null,
+        "pct_tanggal_masa_depan": null,
+        "tanggal_min": null,
+        "tanggal_maks": null,
+        "contoh_tanggal": []
+      },
+      "konten": {
+        "diuji": 0,
+        "berhasil": 0,
+        "sumber_konten": {
+          "dari_search": 0,
+          "fetch_halaman": 0
+        },
+        "panjang_rata": null,
+        "durasi_rata_s": null,
+        "contoh_gagal": [],
+        "pct_berhasil": null
+      },
+      "durasi_konten_s": 0.0,
+      "durasi_s": 1.88,
       "http": {
         "request_total": 1,
         "request_gagal": 0,
@@ -358,13 +344,13 @@
           "200": 1
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 239.5,
-        "latensi_rata_s": 0.931,
-        "latensi_maks_s": 0.931,
+        "total_kb": 240.4,
+        "latensi_rata_s": 0.892,
+        "latensi_maks_s": 0.892,
         "contoh_url_gagal": []
       },
       "log_scraper": [
-        "⚠️ Liputan6: halaman berhasil diambil (245249 karakter) tapi 0 artikel cocok dengan selector -- kemungkinan struktur HTML berubah atau diblokir/disuguhi halaman beda dari biasanya."
+        "⚠️ Liputan6: halaman berhasil diambil (246151 karakter) tapi 0 artikel cocok dengan selector -- kemungkinan struktur HTML berubah atau diblokir/disuguhi halaman beda dari biasanya."
       ],
       "status": "kosong_mencurigakan",
       "alasan": [
@@ -374,29 +360,29 @@
     {
       "sumber": "Kumparan",
       "error": null,
-      "durasi_scrape_s": 4.28,
-      "jumlah_artikel": 119,
-      "link_unik": 119,
+      "durasi_scrape_s": 4.33,
+      "jumlah_artikel": 70,
+      "link_unik": 70,
       "pct_judul_link_lengkap": 100.0,
-      "pct_ada_ringkasan_redaksi": 95.0,
+      "pct_ada_ringkasan_redaksi": 94.3,
       "tanggal": {
         "pct_tanggal_terbaca": 100.0,
-        "pct_dalam_rentang": 31.1,
+        "pct_dalam_rentang": 37.1,
         "pct_tanggal_masa_depan": 0.0,
         "tanggal_min": "2026-09-22T08:36:39.343382",
-        "tanggal_maks": "2026-12-04T18:06:48.296950",
+        "tanggal_maks": "2026-12-05T09:25:12.531359",
         "contoh_tanggal": [
           {
-            "tanggal_teks": "2026-12-03T12:20:50.740575+07:00",
-            "tanggal_parse": "2026-12-03T12:20:50.740575"
+            "tanggal_teks": "2026-12-04T21:47:07.427847+07:00",
+            "tanggal_parse": "2026-12-04T21:47:07.427847"
           },
           {
-            "tanggal_teks": "2026-12-03T11:59:58.714013+07:00",
-            "tanggal_parse": "2026-12-03T11:59:58.714013"
+            "tanggal_teks": "2026-12-04T20:05:28.041979+07:00",
+            "tanggal_parse": "2026-12-04T20:05:28.041979"
           },
           {
-            "tanggal_teks": "2026-12-03T07:29:37.536125+07:00",
-            "tanggal_parse": "2026-12-03T07:29:37.536125"
+            "tanggal_teks": "2026-12-04T19:28:29.661449+07:00",
+            "tanggal_parse": "2026-12-04T19:28:29.661449"
           }
         ]
       },
@@ -407,13 +393,13 @@
           "dari_search": 0,
           "fetch_halaman": 3
         },
-        "panjang_rata": 5614,
-        "durasi_rata_s": 1.91,
+        "panjang_rata": 9169,
+        "durasi_rata_s": 1.62,
         "contoh_gagal": [],
         "pct_berhasil": 100.0
       },
-      "durasi_konten_s": 5.73,
-      "durasi_s": 10.01,
+      "durasi_konten_s": 4.87,
+      "durasi_s": 9.2,
       "http": {
         "request_total": 13,
         "request_gagal": 0,
@@ -421,21 +407,21 @@
           "200": 13
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 1608.2,
-        "latensi_rata_s": 0.921,
-        "latensi_maks_s": 1.543,
+        "total_kb": 1604.4,
+        "latensi_rata_s": 0.945,
+        "latensi_maks_s": 1.563,
         "contoh_url_gagal": []
       },
       "log_scraper": [],
       "status": "menurun",
       "alasan": [
-        "Hanya 31.1% tanggal dalam rentang"
+        "Hanya 37.1% tanggal dalam rentang"
       ]
     },
     {
       "sumber": "Tempo.co",
       "error": null,
-      "durasi_scrape_s": 2.21,
+      "durasi_scrape_s": 2.54,
       "jumlah_artikel": 0,
       "link_unik": 0,
       "pct_judul_link_lengkap": null,
@@ -461,7 +447,7 @@
         "pct_berhasil": null
       },
       "durasi_konten_s": 0.0,
-      "durasi_s": 2.21,
+      "durasi_s": 2.54,
       "http": {
         "request_total": 2,
         "request_gagal": 2,
@@ -469,9 +455,9 @@
           "403": 2
         },
         "terdeteksi_blokir": 2,
-        "total_kb": 11.0,
-        "latensi_rata_s": 0.072,
-        "latensi_maks_s": 0.127,
+        "total_kb": 11.1,
+        "latensi_rata_s": 0.029,
+        "latensi_maks_s": 0.049,
         "contoh_url_gagal": [
           "403 https://www.tempo.co/search?q=indonesia",
           "403 https://www.tempo.co/api/search/articles"
@@ -489,16 +475,16 @@
     {
       "sumber": "The Conversation",
       "error": null,
-      "durasi_scrape_s": 1.36,
-      "jumlah_artikel": 5,
-      "link_unik": 5,
+      "durasi_scrape_s": 1.63,
+      "jumlah_artikel": 3,
+      "link_unik": 3,
       "pct_judul_link_lengkap": 100.0,
       "pct_ada_ringkasan_redaksi": 100.0,
       "tanggal": {
         "pct_tanggal_terbaca": 100.0,
         "pct_dalam_rentang": 100.0,
         "pct_tanggal_masa_depan": 0.0,
-        "tanggal_min": "2026-12-02T04:00:36",
+        "tanggal_min": "2026-12-03T02:06:58",
         "tanggal_maks": "2026-12-03T08:00:47",
         "contoh_tanggal": [
           {
@@ -506,12 +492,12 @@
             "tanggal_parse": "2026-12-03T08:00:47"
           },
           {
-            "tanggal_teks": "Diterbitkan: Desember 2, 2026",
-            "tanggal_parse": "2026-12-02T04:00:36"
+            "tanggal_teks": "Diterbitkan: Desember 3, 2026",
+            "tanggal_parse": "2026-12-03T04:00:44"
           },
           {
             "tanggal_teks": "Diterbitkan: Desember 3, 2026",
-            "tanggal_parse": "2026-12-03T04:00:44"
+            "tanggal_parse": "2026-12-03T02:06:58"
           }
         ]
       },
@@ -523,25 +509,25 @@
           "fetch_halaman": 3
         },
         "panjang_rata": null,
-        "durasi_rata_s": 1.27,
+        "durasi_rata_s": 1.21,
         "contoh_gagal": [
           {
             "link": "https://theconversation.com/57-tenaga-kesehatan-indonesia-pakai-ai-saat-bekerja-tapi-bagaimana-jika-jawabannya-menyesatkan-293694",
             "hasil": "Selector tidak ditemukan untuk domain ini"
           },
           {
-            "link": "https://theconversation.com/kebakaran-gambut-di-bawah-tanah-mempersulit-perhitungan-emisi-karbon-297844",
+            "link": "https://theconversation.com/diterima-kerja-tapi-sulit-isi-presensi-potret-kerja-tak-terlihat-pegawai-tunanetra-297796",
             "hasil": "Selector tidak ditemukan untuk domain ini"
           },
           {
-            "link": "https://theconversation.com/diterima-kerja-tapi-sulit-isi-presensi-potret-kerja-tak-terlihat-pegawai-tunanetra-297796",
+            "link": "https://theconversation.com/work-life-balance-masihkah-relevan-dengan-pekerja-modern-297538",
             "hasil": "Selector tidak ditemukan untuk domain ini"
           }
         ],
         "pct_berhasil": 0.0
       },
-      "durasi_konten_s": 3.81,
-      "durasi_s": 5.17,
+      "durasi_konten_s": 3.62,
+      "durasi_s": 5.25,
       "http": {
         "request_total": 4,
         "request_gagal": 0,
@@ -549,9 +535,9 @@
           "200": 4
         },
         "terdeteksi_blokir": 0,
-        "total_kb": 746.8,
-        "latensi_rata_s": 0.229,
-        "latensi_maks_s": 0.489,
+        "total_kb": 732.8,
+        "latensi_rata_s": 0.206,
+        "latensi_maks_s": 0.425,
         "contoh_url_gagal": []
       },
       "log_scraper": [],
