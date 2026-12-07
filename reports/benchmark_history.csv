@@ -1,3 +1,4 @@
 waktu_wib,label,skenario,tema,total_s,fase_pencarian_s,fase_konten_s,jumlah_artikel,artikel_per_menit,request_total,request_gagal,sumber_terlambat
 2026-11-25 14:46,github-actions,cepat,indonesia,5.6,5.6,0.0,62,667.6,19,2,Kumparan
 2026-11-30 16:18,github-actions,default_app,indonesia,330.0,7.2,322.7,145,26.4,114,2,Kumparan
+2026-12-07 16:18,github-actions,default_app,indonesia,458.7,7.1,451.6,134,17.5,103,4,Tempo.co
