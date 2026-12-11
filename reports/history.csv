@@ -161,3 +161,12 @@ waktu_wib,label,sumber,status,jumlah_artikel,pct_tanggal_terbaca,pct_dalam_renta
 2026-12-10 18:08,github-actions,Kumparan,menurun,119,100.0,23.5,0.0,0.0,11.07,13,0,0,Hanya 23.5% tanggal dalam rentang; Isi artikel berhasil diambil hanya 0.0%
 2026-12-10 18:08,github-actions,Tempo.co,diblokir,0,,,,,2.91,2,2,2,2 respons terlihat diblokir (403/429/503/Cloudflare)
 2026-12-10 18:08,github-actions,The Conversation,menurun,4,100.0,100.0,0.0,0.0,5.85,4,0,0,Isi artikel berhasil diambil hanya 0.0%
+2026-12-11 18:57,github-actions,CNBC Indonesia,ok,10,100.0,100.0,0.0,100.0,1.31,1,0,0,
+2026-12-11 18:57,github-actions,CNN Indonesia,ok,10,100.0,100.0,0.0,100.0,1.38,1,0,0,
+2026-12-11 18:57,github-actions,Detik,ok,12,100.0,100.0,0.0,100.0,19.58,4,0,0,
+2026-12-11 18:57,github-actions,Kompas,menurun,20,100.0,5.0,0.0,100.0,10.35,4,0,0,Hanya 5.0% tanggal dalam rentang
+2026-12-11 18:57,github-actions,Republika,menurun,23,100.0,69.6,13.0,100.0,7.53,4,0,0,Hanya 69.6% tanggal dalam rentang; 13.0% tanggal di masa depan (salah parse / zona waktu)
+2026-12-11 18:57,github-actions,Liputan6,kosong_mencurigakan,0,,,,,1.93,1,0,0,Request berhasil tapi 0 artikel -- kemungkinan selector/format respons berubah
+2026-12-11 18:57,github-actions,Kumparan,menurun,119,100.0,28.6,0.0,0.0,8.14,13,0,0,Hanya 28.6% tanggal dalam rentang; Isi artikel berhasil diambil hanya 0.0%
+2026-12-11 18:57,github-actions,Tempo.co,diblokir,0,,,,,2.59,2,2,2,2 respons terlihat diblokir (403/429/503/Cloudflare)
+2026-12-11 18:57,github-actions,The Conversation,menurun,3,100.0,100.0,0.0,0.0,6.3,4,0,0,Isi artikel berhasil diambil hanya 0.0%
