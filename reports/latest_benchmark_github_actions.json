@@ -1,70 +1,274 @@
-{
-  "jenis": "benchmark",
-  "meta": {
-    "label": "github-actions",
-    "github_actions": true,
-    "python": "3.11.18",
-    "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.43",
-    "tz_server": "UTC",
-    "commit_app": "daeb81c",
-    "waktu_mulai_wib": "2026-12-21 13:42"
-  },
-  "skenario": [
-    {
-      "skenario": "default_app",
-      "hari": 2,
-      "halaman": 3,
-      "ambil_konten": true,
-      "tanggal_mulai": "2026-12-20",
-      "tanggal_akhir": "2026-12-21",
-      "tema": "indonesia",
-      "error": null,
-      "total_s": 119.7,
-      "fase_pencarian_s": 7.4,
-      "fase_konten_s": 112.2,
-      "jumlah_artikel": 120,
-      "artikel_per_menit": 60.1,
-      "selesai_per_sumber_s": {
-        "Liputan6": 1.6,
-        "Republika": 4.9,
-        "CNBC Indonesia": 5.0,
-        "CNN Indonesia": 5.8,
-        "Kumparan": 5.9,
-        "Detik": 6.5,
-        "The Conversation": 6.7,
-        "Tempo.co": 7.1,
-        "Kompas": 7.4
-      },
-      "sumber_terlambat": "Kompas",
-      "artikel_per_sumber": {
-        "CNBC Indonesia": 30,
-        "CNN Indonesia": 30,
-        "Kumparan": 27,
-        "Detik": 31,
-        "Kompas": 2
-      },
-      "http": {
-        "request_total": 89,
-        "request_gagal": 2,
-        "status_http": {
-          "200": 87,
-          "403": 2
-        },
-        "terdeteksi_blokir": 2,
-        "total_kb": 16172.9,
-        "latensi_rata_s": 0.647,
-        "latensi_maks_s": 2.206,
-        "contoh_url_gagal": [
-          "403 https://www.tempo.co/search?q=indonesia",
-          "403 https://www.tempo.co/api/search/articles"
-        ]
-      },
-      "pesan_error": [
-        "[Liputan6] ⚠️ Liputan6: halaman berhasil diambil (254416 karakter) tapi 0 artikel cocok dengan selector -- kemungkinan struktur HTML berubah atau diblokir/disuguhi halaman beda dari biasanya.",
-        "[The Conversation] ⚠️ The Conversation: 0 artikel cocok selector di halaman 1 -- struktur HTML mungkin berubah.",
-        "[Tempo.co] ⚠️ Tempo warm-up: HTTP 403",
-        "[Tempo.co] ⚠️ Tempo: HTTP 403 di halaman 1"
-      ]
-    }
+[
+ {
+  "waktu_wib": "2026-12-23 22:20",
+  "label": "github-actions",
+  "skenario": "default_app",
+  "tema": "indonesia",
+  "total_s": 109.2,
+  "fase_pencarian_s": 14.0,
+  "fase_konten_s": 95.2,
+  "jumlah_artikel": 474,
+  "artikel_per_menit": 260.4,
+  "request_total": 76,
+  "request_gagal": 17,
+  "sumber_terlambat": "Metro TV",
+  "sumber": [
+   {
+    "nama": "CNBC Indonesia",
+    "status": "ok",
+    "ditemukan": 30,
+    "dipakai": 30,
+    "isi_ok": 30,
+    "isi_gagal": 0,
+    "durasi_s": 2.4,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "CNN Indonesia",
+    "status": "ok",
+    "ditemukan": 30,
+    "dipakai": 30,
+    "isi_ok": 30,
+    "isi_gagal": 0,
+    "durasi_s": 4.2,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Detik",
+    "status": "ok",
+    "ditemukan": 34,
+    "dipakai": 34,
+    "isi_ok": 32,
+    "isi_gagal": 2,
+    "durasi_s": 2.8,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Kompas",
+    "status": "ok",
+    "ditemukan": 60,
+    "dipakai": 60,
+    "isi_ok": 57,
+    "isi_gagal": 3,
+    "durasi_s": 4.1,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Republika",
+    "status": "ok",
+    "ditemukan": 19,
+    "dipakai": 19,
+    "isi_ok": 19,
+    "isi_gagal": 0,
+    "durasi_s": 1.5,
+    "request": 2,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Liputan6",
+    "status": "ok",
+    "ditemukan": 42,
+    "dipakai": 5,
+    "isi_ok": 5,
+    "isi_gagal": 0,
+    "durasi_s": 1.7,
+    "request": 2,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Kumparan",
+    "status": "ok",
+    "ditemukan": 110,
+    "dipakai": 23,
+    "isi_ok": 23,
+    "isi_gagal": 0,
+    "durasi_s": 5.4,
+    "request": 10,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Tempo.co",
+    "status": "diblokir",
+    "ditemukan": 0,
+    "dipakai": 0,
+    "isi_ok": 0,
+    "isi_gagal": 0,
+    "durasi_s": 0.9,
+    "request": 2,
+    "request_gagal": 2,
+    "pesan": "HTTP 403 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
+    "log": [
+     "⚠️ HTTP 403 (ditolak situs): www.tempo.co/search?q=indonesia",
+     "⚠️ HTTP 403 (ditolak situs): www.tempo.co/api/search/articles"
+    ]
+   },
+   {
+    "nama": "The Conversation",
+    "status": "ok",
+    "ditemukan": 2,
+    "dipakai": 2,
+    "isi_ok": 2,
+    "isi_gagal": 0,
+    "durasi_s": 0.5,
+    "request": 1,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Antara",
+    "status": "ok",
+    "ditemukan": 45,
+    "dipakai": 45,
+    "isi_ok": 42,
+    "isi_gagal": 3,
+    "durasi_s": 2.4,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Tribunnews",
+    "status": "diblokir",
+    "ditemukan": 0,
+    "dipakai": 0,
+    "isi_ok": 0,
+    "isi_gagal": 0,
+    "durasi_s": 1.0,
+    "request": 14,
+    "request_gagal": 14,
+    "pesan": "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
+    "log": [
+     "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/nasional/sitemap-news.xml",
+     "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/regional/sitemap-news.xml",
+     "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/internasional/sitemap-news.xml"
+    ]
+   },
+   {
+    "nama": "Suara.com",
+    "status": "ok",
+    "ditemukan": 340,
+    "dipakai": 34,
+    "isi_ok": 34,
+    "isi_gagal": 0,
+    "durasi_s": 4.5,
+    "request": 10,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Jawa Pos",
+    "status": "ok",
+    "ditemukan": 60,
+    "dipakai": 17,
+    "isi_ok": 17,
+    "isi_gagal": 0,
+    "durasi_s": 3.4,
+    "request": 3,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "TVOne",
+    "status": "ok",
+    "ditemukan": 100,
+    "dipakai": 45,
+    "isi_ok": 45,
+    "isi_gagal": 0,
+    "durasi_s": 0.1,
+    "request": 1,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Metro TV",
+    "status": "ok",
+    "ditemukan": 108,
+    "dipakai": 86,
+    "isi_ok": 86,
+    "isi_gagal": 0,
+    "durasi_s": 14.0,
+    "request": 1,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Media Indonesia",
+    "status": "ok",
+    "ditemukan": 29,
+    "dipakai": 29,
+    "isi_ok": 29,
+    "isi_gagal": 0,
+    "durasi_s": 2.5,
+    "request": 5,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Katadata",
+    "status": "ok",
+    "ditemukan": 68,
+    "dipakai": 10,
+    "isi_ok": 10,
+    "isi_gagal": 0,
+    "durasi_s": 3.5,
+    "request": 8,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   },
+   {
+    "nama": "Bisnis.com",
+    "status": "diblokir",
+    "ditemukan": 0,
+    "dipakai": 0,
+    "isi_ok": 0,
+    "isi_gagal": 0,
+    "durasi_s": 0.1,
+    "request": 1,
+    "request_gagal": 1,
+    "pesan": "HTTP 403 (ditolak situs)",
+    "log": [
+     "⚠️ HTTP 403 (ditolak situs): www.bisnis.com/sitemap.xml"
+    ]
+   },
+   {
+    "nama": "Tirto",
+    "status": "ok",
+    "ditemukan": 6,
+    "dipakai": 5,
+    "isi_ok": 5,
+    "isi_gagal": 0,
+    "durasi_s": 0.3,
+    "request": 1,
+    "request_gagal": 0,
+    "pesan": "",
+    "log": []
+   }
   ]
-}
+ }
+]
