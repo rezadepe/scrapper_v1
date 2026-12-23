@@ -1,15 +1,15 @@
 streamlit
 requests
 beautifulsoup4
-python-dateutil
 Sastrawi
 scikit-learn
 networkx
 wordcloud
 matplotlib
 pandas
-google-generativeai
 supabase
 plotly
 kaleido
 reportlab
+python-pptx
+XlsxWriter

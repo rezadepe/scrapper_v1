@@ -8,7 +8,7 @@ Modul tracking user activity ke Supabase.
 """
 
 import random
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 
 def log_event(supabase, session_id: str, event_type: str, payload: dict = None):
@@ -45,7 +45,7 @@ def log_event(supabase, session_id: str, event_type: str, payload: dict = None):
             try:
                 supabase.table("events").delete().lt(
                     "created_at",
-                    (datetime.utcnow().replace(microsecond=0).isoformat() + "Z")
+                    (datetime.now(timezone.utc) - timedelta(days=45)).isoformat()
                 ).execute()
             except Exception:
                 pass

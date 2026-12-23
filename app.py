@@ -1,32 +1,20 @@
 import streamlit as st
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from bs4 import BeautifulSoup
-from dateutil import parser as dateparser
 from datetime import datetime, timedelta
-from urllib.parse import urlencode, quote
 import time
-import random
 import csv
 import json
 import re
 import io
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
-import xml.etree.ElementTree as ET
 
-import networkx as nx
 import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 import plotly.express as px
 import plotly.graph_objects as go
 import math
-import calendar
 from supabase import create_client
 
 # PDF generation
@@ -38,9 +26,12 @@ from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
     PageBreak, HRFlowable, Image as RLImage,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER
 
 from event_tracker import log_event
+from scraper_engine import (
+    LABEL_STATUS, SUMBER, cari, cocok_frasa_persis, deteksi_klaster_berita, hari_ini_wib,
+)
 import uuid
 
 if "session_id" not in st.session_state:
@@ -78,130 +69,6 @@ def get_supabase_client():
 
 SUPABASE = get_supabase_client()
 
-# =========================================================
-# SESSION & UTIL (sama seperti versi sebelumnya)
-# =========================================================
-@st.cache_resource
-def buat_session():
-    session = requests.Session()
-    retry = Retry(
-        total=3,
-        backoff_factor=1.5,
-        status_forcelist=[429, 500, 502, 503, 504],
-        allowed_methods=["GET"]
-    )
-    adapter = HTTPAdapter(max_retries=retry)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
-                   "image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Accept-Encoding": "gzip, deflate, br",
-        "Connection": "keep-alive",
-        "Upgrade-Insecure-Requests": "1",
-        "Sec-Fetch-Dest": "document",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "none",
-        "Sec-Fetch-User": "?1",
-    })
-    return session
-
-SESSION = buat_session()
-
-def ambil_halaman(url, timeout=10, progress_callback=None):
-    try:
-        time.sleep(random.uniform(0.8, 1.6))
-        resp = SESSION.get(url, timeout=timeout)
-        if resp.status_code == 200:
-            return resp.text
-        if progress_callback:
-            progress_callback(f"⚠️ HTTP {resp.status_code}: {url[:90]}")
-        return None
-    except requests.RequestException as e:
-        if progress_callback:
-            progress_callback(f"⚠️ Gagal akses ({type(e).__name__}): {url[:90]}")
-        return None
-
-def parse_tanggal(teks_tanggal):
-    if not teks_tanggal or teks_tanggal == "No date":
-        return None
-    teks = teks_tanggal.strip()
-    teks = re.sub(r"\b(WIB|WITA|WIT)\b", "", teks).strip()
-    bulan_id = {
-        "Januari": "January", "Februari": "February", "Maret": "March", "April": "April",
-        "Mei": "May", "Juni": "June", "Juli": "July", "Agustus": "August",
-        "September": "September", "Oktober": "October", "November": "November", "Desember": "December"
-    }
-    for id_, en in bulan_id.items():
-        teks = teks.replace(id_, en)
-    try:
-        return dateparser.parse(teks, fuzzy=True, dayfirst=True)
-    except (ValueError, OverflowError):
-        return None
-
-def bersihkan_isi_html(isi_html):
-    """
-    Konversi HTML isi artikel jadi teks polos. Pakai separator spasi di get_text()
-    SEBELUM strip, supaya kata yang dipisah tag inline (mis. <span> berwarna untuk
-    keyword/tag) tidak nempel jadi satu kata (mis. 'DPPPSIAhmad' -> 'DPP PSI Ahmad').
-    Juga buang tabel "baca juga"/"pilihan redaksi", iframe chart, dan script.
-    """
-    if not isi_html:
-        return ""
-    soup = BeautifulSoup(isi_html, "html.parser")
-    for unwanted in soup.find_all(["script", "style", "table", "iframe"]):
-        unwanted.decompose()
-    paragraf = soup.find_all("p")
-    sumber_teks = paragraf if paragraf else [soup]
-    teks = " ".join(tag.get_text(" ", strip=True) for tag in sumber_teks)
-    return re.sub(r"\s+", " ", teks).strip()
-
-# =========================================================
-# RINGKASAN EKSTRAKTIF -- LOKAL, GRATIS, OTOMATIS UNTUK SEMUA ARTIKEL
-# Pakai TextRank: cosine similarity antar kalimat (setelah stopword removal
-# Bahasa Indonesia via Sastrawi) -> graph -> PageRank -> ambil kalimat top-N.
-# Tanpa API, tanpa rate limit, jalan lokal di server Streamlit.
-# =========================================================
-_stopword_remover = StopWordRemoverFactory().create_stop_word_remover()
-
-KONTEN_INVALID = {
-    "Gagal mengambil halaman", "Konten kosong",
-    "Selector tidak ditemukan untuk domain ini"
-}
-
-def _split_kalimat(teks):
-    teks = re.sub(r"\s+", " ", teks).strip()
-    # lookahead juga mengizinkan tanda kutip pembuka sebelum huruf besar/angka,
-    # supaya kalimat kutipan narasumber (mis. '"...," kata Menteri...') terdeteksi
-    # sebagai kalimat baru, bukan nempel ke kalimat sebelumnya.
-    kalimat = re.split(r"(?<=[.!?])\s+(?=[\"'\u201c\u201d\u2018\u2019]?[A-Z0-9])", teks)
-    return [k.strip() for k in kalimat if len(k.strip()) > 20]
-
-def ringkas_ekstraktif(teks, jumlah_kalimat=3):
-    if not teks or len(teks.strip()) < 200:
-        return teks.strip() if teks else ""
-
-    kalimat_list = _split_kalimat(teks)
-    if len(kalimat_list) <= jumlah_kalimat:
-        return " ".join(kalimat_list)
-
-    kalimat_bersih = [_stopword_remover.remove(k.lower()) for k in kalimat_list]
-    kalimat_bersih = [k if k.strip() else "kata" for k in kalimat_bersih]
-
-    try:
-        vektor = CountVectorizer().fit_transform(kalimat_bersih)
-        sim_matrix = cosine_similarity(vektor)
-        graph = nx.from_numpy_array(sim_matrix)
-        skor = nx.pagerank(graph, max_iter=200)
-    except Exception:
-        return " ".join(kalimat_list[:jumlah_kalimat])
-
-    ranking = sorted(((skor[i], i) for i in range(len(kalimat_list))), reverse=True)
-    top_index = sorted(idx for _, idx in ranking[:jumlah_kalimat])
-    return " ".join(kalimat_list[i] for i in top_index)
 
 # =========================================================
 # RINGKASAN AI (GEMINI) -- ON-DEMAND, 1 ARTIKEL PER KLIK (FITUR TERBATAS)
@@ -291,43 +158,6 @@ def bandingkan_sudut_pandang_gemini(artikel_list, api_key, max_chars_per_artikel
 # =========================================================
 # ANALISIS HASIL: deteksi liputan sama lintas sumber, word cloud, statistik
 # =========================================================
-def deteksi_klaster_berita(hasil, threshold=0.30):
-    """
-    Kelompokkan artikel yang kemungkinan membahas kejadian/topik yang sama,
-    berdasarkan kemiripan judul (TF-IDF + cosine similarity -> connected
-    components via networkx). Threshold 0.30 dikalibrasi manual: pasangan
-    judul yang jelas-jelas satu kejadian biasanya skor >=0.33, sementara yang
-    cuma "satu rumpun topik besar" ada di kisaran 0.15-0.26.
-    Hanya kembalikan klaster dengan >=2 artikel dari sumber BERBEDA.
-    """
-    if len(hasil) < 2:
-        return []
-
-    judul_list = [item.get("judul", "") for item in hasil]
-    try:
-        vektor = TfidfVectorizer().fit_transform(judul_list)
-        sim_matrix = cosine_similarity(vektor)
-    except ValueError:
-        return []
-
-    graph = nx.Graph()
-    graph.add_nodes_from(range(len(hasil)))
-    for i in range(len(hasil)):
-        for j in range(i + 1, len(hasil)):
-            if sim_matrix[i][j] >= threshold:
-                graph.add_edge(i, j)
-
-    klaster_valid = []
-    for komponen in nx.connected_components(graph):
-        if len(komponen) < 2:
-            continue
-        indeks = sorted(komponen)
-        sumber_set = {hasil[i]["sumber"] for i in indeks}
-        if len(sumber_set) >= 2:
-            klaster_valid.append(indeks)
-
-    klaster_valid.sort(key=len, reverse=True)
-    return klaster_valid
 
 _STOPWORDS_TAMBAHAN = {
     "kata", "ujar", "kami", "akan", "juga", "dengan", "untuk", "dari", "yang",
@@ -680,7 +510,7 @@ def auto_pilih_artikel(hasil_tampil, max_artikel=PDF_MAX_ARTIKEL):
     for i, item in enumerate(hasil_tampil):
         s = 0
         konten = item.get("konten", "")
-        if konten and konten not in KONTEN_INVALID and len(konten) > 100:
+        if konten and len(konten) > 100:
             s += 3
         judul = (item.get("judul") or "").lower()
         # tema tidak tersedia di sini, pakai heuristic: judul panjang = lebih informatif
@@ -1214,98 +1044,6 @@ def hitung_sov_data(hasil_tampil):
 
 
 # =========================================================
-# SENTIMENT TAGGING -- LEXICON-BASED SEDERHANA
-# Bukan machine learning, cuma hitung selisih kata positif vs negatif dari
-# daftar kata yang dikurasi manual. Gratis, instan, tanpa API -- tapi akurasinya
-# terbatas (gak paham konteks/sarkasme/negasi). Cocok buat gambaran kasar arah
-# pemberitaan, bukan analisis presisi.
-# =========================================================
-_KATA_POSITIF = {
-    "untung", "menguat", "naik", "tumbuh", "sukses", "berhasil", "bagus", "baik",
-    "positif", "meningkat", "maju", "unggul", "menang", "juara", "prestasi",
-    "apresiasi", "dukungan", "optimis", "stabil", "pulih", "membaik", "lonjak",
-    "rekor", "capaian", "inovasi", "terobosan", "kemajuan", "kemenangan",
-    "keuntungan", "laba", "surplus", "bangkit", "solid", "kuat", "berkembang",
-    "memuaskan", "gemilang", "cemerlang", "harmonis", "damai",
-    "sepakat", "rukun", "akur", "lancar", "aman", "kondusif", "efektif",
-    "efisien", "produktif", "berkah", "manfaat", "subur", "makmur", "sejahtera",
-}
-_KATA_NEGATIF = {
-    "turun", "melemah", "anjlok", "rugi", "gagal", "buruk", "negatif", "krisis",
-    "korupsi", "bencana", "kecelakaan", "kebakaran", "banjir", "longsor",
-    "pembunuhan", "kematian", "tewas", "meninggal", "kerusuhan", "konflik",
-    "perang", "serangan", "teror", "kekerasan", "kejahatan", "pencurian",
-    "penipuan", "pelanggaran", "skandal", "kontroversi", "protes", "demo",
-    "tuntutan", "kecaman", "kritik", "ancaman", "bahaya", "darurat", "waspada",
-    "khawatir", "cemas", "takut", "marah", "kecewa", "sedih", "duka",
-    "tertekan", "terpuruk", "ambruk", "hancur", "rusak", "defisit",
-    "pemecatan", "resesi", "utang", "kebangkrutan",
-    "tersangka", "terdakwa", "dipenjara", "ditangkap", "diciduk", "disidang",
-}
-
-_KATA_NEGASI = {"tidak", "bukan", "jangan", "belum", "tanpa", "kurang", "gak", "ga"}
-_KATA_PENGUAT = {"sangat", "sekali", "banget", "amat", "begitu", "sungguh"}
-
-def analisis_sentimen(teks):
-    """
-    Return (label, skor). Label salah satu dari 'Positif'/'Negatif'/'Netral'.
-    Versi 2: deteksi negasi (tidak/bukan/jangan dst di 2 kata sebelum kata
-    sentimen membalik polaritasnya) dan kata penguat (sangat/sekali dst di
-    2 kata sebelum ATAU sesudah menaikkan bobot jadi 2x). Tetap lexicon-based
-    sederhana -- gak paham sarkasme/konteks kompleks, tapi lebih akurat dari
-    versi polos buat kasus umum kayak "tidak optimis" atau "bagus sekali".
-    """
-    if not teks:
-        return "Netral", 0
-    kata_list = re.findall(r"[a-z]+", teks.lower())
-    skor = 0
-    for i, kata in enumerate(kata_list):
-        polaritas = 1 if kata in _KATA_POSITIF else (-1 if kata in _KATA_NEGATIF else 0)
-        if polaritas != 0:
-            sebelum = kata_list[max(0, i - 2):i]
-            sesudah = kata_list[i + 1:i + 3]
-            ada_negasi = any(w in _KATA_NEGASI for w in sebelum)
-            ada_penguat = any(w in _KATA_PENGUAT for w in sebelum + sesudah)
-            bobot = 2 if ada_penguat else 1
-            if ada_negasi:
-                polaritas *= -1
-            skor += polaritas * bobot
-    if skor > 0:
-        return "Positif", skor
-    elif skor < 0:
-        return "Negatif", skor
-    return "Netral", skor
-
-def cocok_frasa_persis(teks, frasa):
-    """Match frasa persis pakai regex word-boundary, bukan substring polos.
-    Lebih presisi: normalisasi spasi berlebih, dan gak ke-trigger kalau frasa
-    nempel di tengah kata lain (mis. 'esport' gak nyangkut di 'megaesport')."""
-    if not teks or not frasa:
-        return False
-    teks_norm = re.sub(r"\s+", " ", teks).lower()
-    frasa_norm = re.sub(r"\s+", " ", frasa).lower().strip()
-    if not frasa_norm:
-        return False
-    pola = r"\b" + re.escape(frasa_norm) + r"\b"
-    return re.search(pola, teks_norm) is not None
-
-def cocok_semua_kata(teks, frasa):
-    """Cek apakah SEMUA kata di frasa pencarian muncul di teks -- gak harus
-    nempel/berurutan kayak cocok_frasa_persis, boleh tersebar di kalimat
-    berbeda, asal semuanya ada di 1 teks (artikel) yang sama. Perlu isi
-    lengkap artikel buat akurat -- gak cukup cuma judul/cuplikan singkat."""
-    if not teks or not frasa:
-        return False
-    teks_lower = teks.lower()
-    kata_list = frasa.lower().split()
-    if not kata_list:
-        return False
-    return all(
-        re.search(r"\b" + re.escape(kata) + r"\b", teks_lower)
-        for kata in kata_list
-    )
-
-# =========================================================
 # ENTITY/TOKOH EXTRACTION -- watchlist kurasi manual
 # Bukan auto-NER (sengaja, NER Bahasa Indonesia gratis kurang reliable).
 # User input daftar nama yang mau ditrack, tiap baris boleh berisi beberapa
@@ -1350,924 +1088,30 @@ def buat_leaderboard_tokoh(hasil_tampil, daftar_tokoh):
     hasil.sort(key=lambda x: x["jumlah"], reverse=True)
     return hasil
 
-# =========================================================
-# SCRAPER PER SUMBER
-# =========================================================
-def scrape_cnbcindonesia(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    Search result CNBC di-load via JS/AJAX, jadi panggil langsung API JSON-nya.
-    Bonus: response ini sudah include isi artikel lengkap (strisi),
-    jadi gak perlu request tambahan ke halaman detail artikel.
-
-    PENTING: fromdate/todate WAJIB dikirim kalau ada filter tanggal -- tanpa ini,
-    isrelevance=1 (sort relevansi, bukan terbaru) bisa balikin artikel lama yang
-    gak nyangkut sama sekali di rentang tanggal manapun, bikin hasil akhir
-    kosong total setelah difilter client-side. Format sama kayak CNN: YYYY/MM/DD
-    (CNBC & CNN satu platform/CMS yang sama).
-    """
-    hasil = []
-    limit = 10
-    for p in range(max_halaman):
-        start = p * limit
-        params = {
-            "query": tema, "idtype": "1 4", "start": start,
-            "limit": limit, "isrelevance": 1
-        }
-        if tanggal_mulai and tanggal_akhir:
-            params["fromdate"] = tanggal_mulai.strftime("%Y/%m/%d")
-            params["todate"] = tanggal_akhir.strftime("%Y/%m/%d")
-        url = f"https://www.cnbcindonesia.com/api/v2/search-result?{urlencode(params)}"
-        raw = ambil_halaman(url, progress_callback=progress_callback)
-        if not raw:
-            continue
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            if progress_callback:
-                progress_callback(f"⚠️ CNBC: respons bukan JSON valid di halaman {p+1}")
-            break
-        if data.get("status") != "success":
-            if progress_callback:
-                progress_callback(f"⚠️ CNBC: status respons '{data.get('status')}' (bukan 'success')")
-            break
-        artikel_list = data.get("data", [])
-        if not artikel_list:
-            break
-
-        for art in artikel_list:
-            judul = art.get("strjudul")
-            link = art.get("url")
-            tanggal_teks = art.get("dtnewsdate")
-            tanggal_obj = None
-            if tanggal_teks:
-                try:
-                    tanggal_obj = datetime.strptime(tanggal_teks, "%Y/%m/%d %H:%M:%S")
-                except ValueError:
-                    tanggal_obj = parse_tanggal(tanggal_teks)
-
-            isi_teks = bersihkan_isi_html(art.get("strisi", ""))
-
-            if judul and link:
-                hasil.append({
-                    "sumber": "CNBC Indonesia",
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": art.get("strringkasan"),
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": tanggal_obj,
-                    "konten": isi_teks,
-                })
-
-        if len(artikel_list) < limit:
-            break
-
-    return hasil
-
-def scrape_cnnindonesia(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    Sama seperti CNBC (satu grup CMS), search result CNN di-load via JS/AJAX.
-    Endpoint asli ditemukan dari field 'payload' (base64) di response API:
-    /api/v3/search?query=..&idtype=1&start=..&limit=..&fromdate=..&todate=..&isrelevance=1
-    Format tanggal API: YYYY/MM/DD (beda dari format URL publik DD/MM/YYYY).
-    Bonus: response sudah include isi artikel lengkap (strisi).
-    """
-    hasil = []
-    limit = 10
-    for p in range(max_halaman):
-        start = p * limit
-        params = {
-            "query": tema, "idtype": "1", "start": start,
-            "limit": limit, "isrelevance": 1
-        }
-        if tanggal_mulai and tanggal_akhir:
-            params["fromdate"] = tanggal_mulai.strftime("%Y/%m/%d")
-            params["todate"] = tanggal_akhir.strftime("%Y/%m/%d")
-
-        url = f"https://www.cnnindonesia.com/api/v3/search?{urlencode(params)}"
-        raw = ambil_halaman(url, progress_callback=progress_callback)
-        if not raw:
-            continue
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            break
-        if data.get("status") != "success":
-            break
-        artikel_list = data.get("data", [])
-        if not artikel_list:
-            break
-
-        for art in artikel_list:
-            judul = art.get("strjudul")
-            link = art.get("url")
-            tanggal_teks = art.get("dtnewsdate")
-            tanggal_obj = None
-            if tanggal_teks:
-                try:
-                    tanggal_obj = datetime.strptime(tanggal_teks, "%Y/%m/%d %H:%M:%S")
-                except ValueError:
-                    tanggal_obj = parse_tanggal(tanggal_teks)
-
-            # strisi sudah HTML lengkap -> bersihkan tabel "Pilihan Redaksi"/"Lihat Juga",
-            # iframe, script, lalu ambil teks dari <p>
-            isi_teks = bersihkan_isi_html(art.get("strisi", ""))
-
-            if judul and link:
-                hasil.append({
-                    "sumber": "CNN Indonesia",
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": art.get("strringkasan"),
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": tanggal_obj,
-                    "konten": isi_teks,
-                })
-
-        if len(artikel_list) < limit:
-            break
-
-    return hasil
-
-def scrape_detik(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    hasil = []
-    fromdatex = tanggal_mulai.strftime("%d/%m/%Y") if tanggal_mulai else None
-    todatex = tanggal_akhir.strftime("%d/%m/%Y") if tanggal_akhir else None
-
-    for p in range(1, max_halaman + 1):
-        url = f"https://www.detik.com/search/searchall?query={tema}&result_type=latest&page={p}"
-        if fromdatex and todatex:
-            url += f"&fromdatex={quote(fromdatex, safe='')}&todatex={quote(todatex, safe='')}"
-
-        html = ambil_halaman(url, progress_callback=progress_callback)
-        if not html:
-            continue
-        soup = BeautifulSoup(html, "html.parser")
-        artikel_list = soup.select("article.list-content__item")
-        if not artikel_list:
-            break
-
-        for art in artikel_list:
-            judul_tag = art.select_one("h3.media__title a")
-            sumber_tag = art.select_one("h2.media__subtitle")
-            desc_tag = art.select_one("div.media__desc")
-            tanggal_span = art.select_one("div.media__date span")
-
-            if not judul_tag:
-                continue
-
-            judul = judul_tag.get_text(strip=True)
-            link = judul_tag.get("href")
-
-            tanggal_obj = None
-            tanggal_teks = None
-            if tanggal_span:
-                unix_ts = tanggal_span.get("d-time")
-                tanggal_teks = tanggal_span.get("title") or tanggal_span.get_text(strip=True)
-                if unix_ts:
-                    try:
-                        tanggal_obj = datetime.fromtimestamp(int(unix_ts))
-                    except (ValueError, OverflowError):
-                        tanggal_obj = parse_tanggal(tanggal_teks)
-                else:
-                    tanggal_obj = parse_tanggal(tanggal_teks)
-
-            if judul and link:
-                nama_subkanal = sumber_tag.get_text(strip=True) if sumber_tag else '-'
-                hasil.append({
-                    "sumber": f"Detik ({nama_subkanal})",
-                    "sumber_grup": "Detik",  # untuk agregasi metrik & chart
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": desc_tag.get_text(strip=True) if desc_tag else None,
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": tanggal_obj
-                })
-    return hasil
-
-def scrape_kompas(tema, max_halaman=3, progress_callback=None):
-    hasil = []
-    for p in range(1, max_halaman + 1):
-        url = f"https://search.kompas.com/search?q={tema}&page={p}"
-        html = ambil_halaman(url, progress_callback=progress_callback)
-        if not html:
-            continue
-        soup = BeautifulSoup(html, "html.parser")
-        artikel_list = soup.select("div.articleItem") or soup.select("a.article-link")
-        if not artikel_list:
-            break
-        for art in artikel_list:
-            judul_tag = art.find("h2", class_="articleTitle") or art.find("h2")
-            link_tag = art if art.name == "a" else art.find("a", href=True)
-            tanggal_tag = art.find("div", class_="articlePost-date") or art.find("div", class_="date")
-            judul = judul_tag.get_text(strip=True) if judul_tag else (art.get_text(strip=True) if art.name == "a" else None)
-            link = link_tag["href"] if link_tag and link_tag.has_attr("href") else None
-            tanggal_teks = tanggal_tag.get_text(strip=True) if tanggal_tag else None
-            if judul and link:
-                hasil.append({
-                    "sumber": "Kompas", "judul": judul, "link": link,
-                    "tanggal_teks": tanggal_teks, "tanggal": parse_tanggal(tanggal_teks)
-                })
-    return hasil
-
-def scrape_republika(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    Republika server-side rendered, jadi requests+BeautifulSoup biasa cukup.
-    Mendukung filter tanggal langsung via parameter URL (startdate/enddate, format YYYY-MM-DD).
-    NOTE: parameter pagination ("page") best-effort, belum sempat diverifikasi
-    untuk hasil >1 halaman -- tolong dicek manual kalau ada anomali.
-    """
-    hasil = []
-    base_url = "https://republika.co.id/search/v3/all"
-
-    for p in range(1, max_halaman + 1):
-        params = {"q": tema, "search_type": "latest"}
-        if tanggal_mulai and tanggal_akhir:
-            params["latest_date"] = "custom"
-            params["startdate"] = tanggal_mulai.strftime("%Y-%m-%d")
-            params["enddate"] = tanggal_akhir.strftime("%Y-%m-%d")
-        if p > 1:
-            params["page"] = p
-
-        url = f"{base_url}?{urlencode(params)}"
-        html = ambil_halaman(url, progress_callback=progress_callback)
-        if not html:
-            continue
-        soup = BeautifulSoup(html, "html.parser")
-        artikel_list = soup.select("div.news-item")
-        if not artikel_list:
-            break
-
-        for art in artikel_list:
-            judul_tag = art.select_one("div.news-title a")
-            desc_tag = art.select_one("div.news-description")
-            tanggal_tag = art.select_one("div.news-source")
-
-            if not judul_tag:
-                continue
-
-            judul = judul_tag.get_text(strip=True)
-            link = judul_tag.get("href")
-            tanggal_teks = tanggal_tag.get_text(strip=True) if tanggal_tag else None
-
-            if judul and link:
-                hasil.append({
-                    "sumber": "Republika",
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": desc_tag.get_text(strip=True) if desc_tag else None,
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": parse_tanggal(tanggal_teks)
-                })
-    return hasil
-
-def scrape_liputan6(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    Liputan6 server-side rendered, requests+BeautifulSoup cukup.
-    Native date filter via from_date/to_date (format DD/MM/YYYY).
-    NOTE: parameter pagination ("page") belum terverifikasi -- satu request
-    saja sudah mengembalikan ~20-25 artikel (2 batch ter-render sekaligus di
-    HTML, batch ke-2 disembunyikan via CSS class _hidden untuk infinite-scroll,
-    tapi datanya tetap ada di HTML statis jadi tetap ke-scrape). Kalau page=N
-    ternyata gak didukung, request berikutnya cuma akan dapat artikel duplikat
-    yang otomatis ke-filter oleh dedup di cari_berita() -- aman, cuma boros 1 request.
-    """
-    hasil = []
-    base_url = "https://www.liputan6.com/search"
-
-    for p in range(1, max_halaman + 1):
-        params = {"q": tema, "type": "all", "order": "latest"}
-        if tanggal_mulai and tanggal_akhir:
-            params["from_date"] = tanggal_mulai.strftime("%d/%m/%Y")
-            params["to_date"] = tanggal_akhir.strftime("%d/%m/%Y")
-        if p > 1:
-            params["page"] = p
-
-        url = f"{base_url}?{urlencode(params)}"
-        html = ambil_halaman(url, progress_callback=progress_callback)
-        if not html:
-            continue
-        soup = BeautifulSoup(html, "html.parser")
-        artikel_list = soup.select("article.articles--iridescent-list--item")
-        if not artikel_list:
-            if progress_callback and p == 1:
-                progress_callback(
-                    f"⚠️ Liputan6: halaman berhasil diambil ({len(html)} karakter) "
-                    f"tapi 0 artikel cocok dengan selector -- kemungkinan struktur "
-                    f"HTML berubah atau diblokir/disuguhi halaman beda dari biasanya."
-                )
-            break
-
-        for art in artikel_list:
-            judul = art.get("data-title")
-            link_tag = art.select_one("a[data-template-var='url']")
-            link = link_tag.get("href") if link_tag else None
-
-            time_tag = art.select_one("time[datetime]")
-            tanggal_teks = time_tag.get_text(strip=True) if time_tag else None
-            tanggal_obj = None
-            if time_tag and time_tag.get("datetime"):
-                try:
-                    # .replace(tzinfo=None) WAJIB: fromisoformat() balikin datetime
-                    # timezone-aware (ada offset +07:00), sementara dt_mulai/dt_akhir
-                    # di cari_berita() naive. Banding aware vs naive -> TypeError,
-                    # bikin SELURUH pencarian crash (bukan cuma sumber ini doang).
-                    tanggal_obj = datetime.fromisoformat(time_tag["datetime"]).replace(tzinfo=None)
-                except ValueError:
-                    tanggal_obj = parse_tanggal(tanggal_teks)
-
-            summary_tag = art.select_one("[data-template-var='summary']")
-            ringkasan_redaksi = summary_tag.get_text(strip=True) if summary_tag else None
-
-            if judul and link:
-                hasil.append({
-                    "sumber": "Liputan6",
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": ringkasan_redaksi,
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": tanggal_obj,
-                })
-
-        if len(artikel_list) < 15:
-            break
-
-    return hasil
-
-# =========================================================
-# KUMPARAN -- via Google News Sitemap (bukan search page)
-# Kumparan gak punya UI date filter & gak bisa di-search server-side seperti
-# 6 sumber lain. Solusinya: baca sitemap berita resmi mereka (terdaftar di
-# robots.txt), yang formatnya News Sitemap standar Google -- sudah include
-# judul + tanggal presisi + keywords per artikel TANPA perlu fetch halaman
-# detail satu-satu. Konsekuensi: sitemap ini cuma nyimpen ~48 jam terakhir
-# (standar News Sitemap), jadi cocok buat recent/monitoring, kurang cocok
-# buat pencarian historis jauh ke belakang.
-# =========================================================
-KUMPARAN_SITEMAP_CHANNELS = [
-    "https://kumparan.com/sitemap_channel_news.xml",
-    "https://kumparan.com/sitemap_channel_bisnis.xml",
-    "https://kumparan.com/sitemap_channel_tekno-sains.xml",
-    "https://kumparan.com/sitemap_channel_entertainment.xml",
-    "https://kumparan.com/sitemap_channel_otomotif.xml",
-    "https://kumparan.com/sitemap_channel_woman.xml",
-    "https://kumparan.com/sitemap_channel_mom.xml",
-    "https://kumparan.com/sitemap_channel_food-travel.xml",
-    "https://kumparan.com/sitemap_channel_bola-sports.xml",
-    "https://kumparan.com/sitemap_channel_bolanita.xml",
-]
-
-_NS_SITEMAP = {
-    "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
-    "news": "http://www.google.com/schemas/sitemap-news/0.9",
-}
-
-def _ambil_satu_sitemap_kumparan(url_sitemap, progress_callback=None):
-    """Fetch + parse 1 file sitemap channel. Return SEMUA artikel di dalamnya
-    (belum difilter keyword -- itu kerjaan scrape_kumparan)."""
-    raw = ambil_halaman(url_sitemap, progress_callback=progress_callback)
-    if not raw:
-        return []
-    try:
-        root = ET.fromstring(raw)
-    except ET.ParseError:
-        if progress_callback:
-            progress_callback(f"⚠️ Kumparan: XML gak valid -- {url_sitemap.split('/')[-1]}")
-        return []
-
-    artikel = []
-    for url_elem in root.findall("sm:url", _NS_SITEMAP):
-        loc_elem = url_elem.find("sm:loc", _NS_SITEMAP)
-        news_elem = url_elem.find("news:news", _NS_SITEMAP)
-        if loc_elem is None or news_elem is None or loc_elem.text is None:
-            continue
-        link = loc_elem.text.strip()
-
-        judul_elem = news_elem.find("news:title", _NS_SITEMAP)
-        tgl_elem = news_elem.find("news:publication_date", _NS_SITEMAP)
-        kw_elem = news_elem.find("news:keywords", _NS_SITEMAP)
-
-        judul = judul_elem.text.strip() if judul_elem is not None and judul_elem.text else ""
-        tgl_teks = tgl_elem.text.strip() if tgl_elem is not None and tgl_elem.text else ""
-        keywords = kw_elem.text.strip() if kw_elem is not None and kw_elem.text else ""
-
-        tanggal_obj = None
-        if tgl_teks:
-            try:
-                # .replace(tzinfo=None) WAJIB -- konsisten sama seluruh sumber
-                # lain yang pakai naive datetime (lihat bugfix Liputan6 di atas).
-                tanggal_obj = dateparser.parse(tgl_teks).replace(tzinfo=None)
-            except (ValueError, OverflowError, AttributeError):
-                tanggal_obj = None
-
-        if judul and link:
-            artikel.append({
-                "judul": judul, "link": link,
-                "tanggal_teks": tgl_teks, "tanggal": tanggal_obj,
-                "keywords": keywords,
-            })
-    return artikel
-
-def scrape_kumparan(tema, max_halaman=3, progress_callback=None):
-    """
-    Gak ada parameter query di sitemap, jadi filter keyword dilakukan DI SINI
-    (bukan server-side) -- cocok kalau tema muncul di judul ATAU keywords.
-    Semua channel di-fetch paralel (mirip pola paralel di cari_berita) karena
-    ada 10 file sitemap terpisah yang perlu diambil.
-    """
-    semua_artikel = []
-    with ThreadPoolExecutor(max_workers=min(len(KUMPARAN_SITEMAP_CHANNELS), 6)) as executor:
-        futures = [
-            executor.submit(_ambil_satu_sitemap_kumparan, url, progress_callback)
-            for url in KUMPARAN_SITEMAP_CHANNELS
-        ]
-        for future in as_completed(futures):
-            semua_artikel.extend(future.result())
-
-    tema_lower = tema.lower().strip()
-    hasil = []
-    for art in semua_artikel:
-        gabungan = f"{art['judul']} {art['keywords']}".lower()
-        if tema_lower in gabungan:
-            hasil.append({
-                "sumber": "Kumparan",
-                "judul": art["judul"],
-                "link": art["link"],
-                "ringkasan_redaksi": art["keywords"],
-                "tanggal_teks": art["tanggal_teks"],
-                "tanggal": art["tanggal"],
-                "konten": None,
-            })
-    return hasil
-
-def scrape_tempo(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    Tempo.co via POST JSON API (/api/search/articles) -- Nuxt.js frontend.
-    Filter tanggal pakai unix timestamp UTC. Pagination via offset (kelipatan 20).
-    Ringkasan: summary array (artikel premium) atau description (strip HTML).
-
-    BUGFIX v2: Pakai fresh session khusus Tempo (bukan SESSION global) dengan
-    header minimal persis seperti script Colab yang terbukti berhasil.
-    SESSION global punya banyak HTML-scraping header (Sec-Fetch-User, Upgrade-
-    Insecure-Requests, Accept: text/html, dll.) yang membuat Cloudflare Tempo
-    memperlakukan request secara berbeda vs. session bersih. Fresh session juga
-    menghindari interferensi cookie dari scraper lain yang pakai SESSION yang sama.
-    """
-    hasil = []
-    limit = 20
-    url_referer = f"https://www.tempo.co/search?q={quote(tema)}"
-
-    # Fresh session minimal -- persis seperti Colab yang terbukti berhasil
-    sesi_tempo = requests.Session()
-    sesi_tempo.headers.update({
-        "User-Agent": (
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/149.0.0.0 Safari/537.36"
-        ),
-        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-    })
-
-    # Warm-up GET: buka halaman search supaya sesi_tempo mendapat cookie
-    # Cloudflare (_cfuvid) sebelum POST ke API. Terbukti di Colab: tanpa ini hits=[].
-    try:
-        time.sleep(random.uniform(0.8, 1.5))
-        warmup = sesi_tempo.get(url_referer, timeout=15)
-        if warmup.status_code != 200 and progress_callback:
-            progress_callback(f"⚠️ Tempo warm-up: HTTP {warmup.status_code}")
-    except requests.RequestException as e:
-        if progress_callback:
-            progress_callback(f"⚠️ Tempo warm-up gagal: {type(e).__name__}")
-
-    # Header XHR untuk POST -- sama seperti yang dikirim browser saat fetch() ke API
-    headers_api = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "Origin": "https://www.tempo.co",
-        "Referer": url_referer,
-        "Sec-Fetch-Dest": "empty",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Site": "same-origin",
-    }
-
-    # Konversi date ke unix timestamp UTC
-    unix_mulai = None
-    unix_akhir = None
-    if tanggal_mulai and tanggal_akhir:
-        unix_mulai = int(calendar.timegm(tanggal_mulai.timetuple()))
-        unix_akhir = int(calendar.timegm(tanggal_akhir.timetuple())) + 86399  # 23:59:59
-
-    for p in range(max_halaman):
-        offset = p * limit
-
-        if unix_mulai and unix_akhir:
-            filter_str = (
-                f'unix_published_at >= {unix_mulai} AND unix_published_at <= {unix_akhir}'
-                f' AND domain.domain = "www.tempo.co"'
-            )
-        else:
-            filter_str = 'domain.domain = "www.tempo.co"'
-
-        payload = {
-            "q": tema,
-            "offset": offset,
-            "limit": limit,
-            "attributesToSearchOn": ["title_digital"],
-            "filter": filter_str,
-            "sort": ["unix_published_at:desc"],
-        }
-
-        try:
-            time.sleep(random.uniform(0.8, 1.5))
-            resp = sesi_tempo.post(
-                "https://www.tempo.co/api/search/articles",
-                json=payload,
-                headers=headers_api,
-                timeout=15,
-            )
-            if resp.status_code != 200:
-                if progress_callback:
-                    progress_callback(f"⚠️ Tempo: HTTP {resp.status_code} di halaman {p+1}")
-                break
-            data = resp.json()
-        except requests.RequestException as e:
-            if progress_callback:
-                progress_callback(f"⚠️ Tempo: {type(e).__name__} di halaman {p+1}")
-            break
-
-        hits = data.get("hits", [])
-        if not hits:
-            if progress_callback and p == 0:
-                progress_callback(
-                    f"⚠️ Tempo: API mengembalikan 0 hasil "
-                    f"(estimatedTotalHits={data.get('estimatedTotalHits', '?')})"
-                )
-            break
-
-        for art in hits:
-            judul = art.get("title_digital")
-            canonical = art.get("canonical_url")
-            if not judul or not canonical:
-                continue
-
-            link = f"https://www.tempo.co/{canonical}"
-
-            tanggal_obj = None
-            tanggal_teks = art.get("published_at") or ""
-            if tanggal_teks:
-                try:
-                    tanggal_obj = datetime.strptime(tanggal_teks[:19], "%Y-%m-%dT%H:%M:%S")
-                except ValueError:
-                    tanggal_obj = parse_tanggal(tanggal_teks)
-
-            summary_list = art.get("summary") or []
-            if summary_list:
-                ringkasan_redaksi = " ".join(summary_list)
-            else:
-                desc_html = art.get("description") or ""
-                ringkasan_redaksi = bersihkan_isi_html(desc_html) if desc_html else None
-
-            hasil.append({
-                "sumber": "Tempo.co",
-                "judul": judul,
-                "link": link,
-                "ringkasan_redaksi": ringkasan_redaksi,
-                "tanggal_teks": tanggal_teks,
-                "tanggal": tanggal_obj,
-                "konten": None,
-            })
-
-        total_hits = data.get("estimatedTotalHits", 0)
-        if not hits or offset + limit >= total_hits or len(hits) < limit:
-            break
-
-    return hasil
-
-
-def scrape_theconversation(tema, max_halaman=3, tanggal_mulai=None, tanggal_akhir=None, progress_callback=None):
-    """
-    The Conversation Indonesia (theconversation.com/id) -- server-side rendered,
-    requests + BeautifulSoup biasa cukup (SSR, bukan JS-rendered).
-    Date filter native via date_from/date_to (format YYYY-MM-DD).
-    Pagination via page=N. Stop kalau 0 artikel ditemukan atau < 10 (halaman terakhir).
-    Konten: artikel akademik/analitis panjang, biasanya berkualitas tinggi untuk
-    topik kebijakan/ekonomi/sosial.
-    """
-    hasil = []
-    base_url = "https://theconversation.com/id/search"
-
-    for p in range(1, max_halaman + 1):
-        params = {
-            "q": tema,
-            "sort": "relevancy",
-            "language": "id",
-        }
-        if tanggal_mulai and tanggal_akhir:
-            params["date"] = "custom"
-            params["date_from"] = tanggal_mulai.strftime("%Y-%m-%d")
-            params["date_to"] = tanggal_akhir.strftime("%Y-%m-%d")
-        if p > 1:
-            params["page"] = p
-
-        url = f"{base_url}?{urlencode(params)}"
-        html = ambil_halaman(url, progress_callback=progress_callback)
-        if not html:
-            continue
-
-        soup = BeautifulSoup(html, "html.parser")
-        artikel_list = soup.select("article.result.published")
-        if not artikel_list:
-            if progress_callback and p == 1:
-                progress_callback(
-                    f"⚠️ The Conversation: 0 artikel cocok selector di halaman {p} "
-                    f"-- struktur HTML mungkin berubah."
-                )
-            break
-
-        for art in artikel_list:
-            judul_tag = art.select_one("h3 a")
-            time_tag = art.select_one("time[datetime]")
-            # Excerpt ada di <p> di dalam article, tapi bukan p.byline
-            desc_tag = art.select_one("div.grid-nine > p:not(.byline)")
-
-            if not judul_tag:
-                continue
-
-            judul = judul_tag.get("title") or judul_tag.get_text(strip=True)
-            href = judul_tag.get("href", "")
-            link = f"https://theconversation.com{href}" if href.startswith("/") else href
-
-            tanggal_obj = None
-            tanggal_teks = None
-            if time_tag:
-                tanggal_teks = time_tag.get_text(strip=True)
-                dt_attr = time_tag.get("datetime", "")
-                if dt_attr:
-                    try:
-                        tanggal_obj = datetime.strptime(dt_attr[:19], "%Y-%m-%dT%H:%M:%S")
-                    except ValueError:
-                        tanggal_obj = parse_tanggal(tanggal_teks)
-
-            ringkasan_redaksi = desc_tag.get_text(strip=True) if desc_tag else None
-
-            if judul and link:
-                hasil.append({
-                    "sumber": "The Conversation",
-                    "judul": judul,
-                    "link": link,
-                    "ringkasan_redaksi": ringkasan_redaksi,
-                    "tanggal_teks": tanggal_teks,
-                    "tanggal": tanggal_obj,
-                    "konten": None,
-                })
-
-        # Halaman terakhir biasanya < 10 hasil
-        if len(artikel_list) < 10:
-            break
-
-    return hasil
-
-SCRAPER_PER_SUMBER = {
-    "CNBC Indonesia": scrape_cnbcindonesia,
-    "CNN Indonesia": scrape_cnnindonesia,
-    "Detik": scrape_detik,
-    "Kompas": scrape_kompas,
-    "Republika": scrape_republika,
-    "Liputan6": scrape_liputan6,
-    "Kumparan": scrape_kumparan,
-    "Tempo.co": scrape_tempo,
-    "The Conversation": scrape_theconversation,
-}
-SUMBER_DENGAN_FILTER_TANGGAL_NATIVE = {"Detik", "Republika", "CNN Indonesia", "Liputan6", "CNBC Indonesia", "Tempo.co", "The Conversation"}
 
 def _sumber_grup(item):
     """Return sumber_grup kalau ada (Detik sub-kanal), fallback ke sumber asli.
     Dipakai oleh semua fungsi metrik & chart supaya Detik teragregasi jadi 1."""
     return item.get("sumber_grup") or item.get("sumber", "Lainnya")
 
-# =========================================================
-# AMBIL ISI ARTIKEL (untuk sumber yang gak include konten lengkap di search result)
-# =========================================================
-SELECTOR_KONTEN = {
-    "cnbcindonesia.com": ("div", {"class_": "detail-text"}),  # fallback, biasanya udah ada dari API
-    "detik.com": ("div", {"class_": "detail__body-text"}),
-    "kompas.com": ("div", {"class_": "read__content"}),
-    "republika.co.id": ("div", {"class_": "article-content"}),  # best-effort dari CSS halaman search, tolong dicek
-    "liputan6.com": ("div", {"class_": "article-content-body"}),  # ditemukan dari JS brand-safety checker di halaman search
-    # kumparan.com pakai data-qa-id (bukan class CSS) -- terverifikasi dari page
-    # source artikel asli. Lebih stabil drpada class CSS auto-generated
-    # styled-components (mis. "c275a64364") yang berubah tiap mereka deploy ulang.
-    "kumparan.com": ("main", {"attrs": {"data-qa-id": "article-main"}}),
-    # tempo.co: konten terpecah di banyak div#content-wrapper (bukan satu container tunggal).
-    # Ditangani sebagai special case di scrape_isi_artikel(), bukan via selector generik.
-    # Entry ini sengaja dihapus -- kalau ikut di sini, logic find() akan selalu None.
-    # theconversation.com: SSR bersih, konten ada di div.article-body
-    "theconversation.com": ("div", {"class_": "article-body"}),
-}
-
-def scrape_isi_artikel(url, progress_callback=None):
-    # ── Special case: Tempo.co ────────────────────────────────────────────────
-    # Masalah 1: SESSION global punya HTML-scraping headers yang membuat
-    # Cloudflare Tempo return halaman berbeda (tanpa div#content-wrapper).
-    # Solusi: fresh session minimal, persis seperti Colab yang terbukti berhasil.
-    # Masalah 2: isi artikel terpecah di banyak div#content-wrapper (bukan
-    # satu container tunggal). Wrapper dengan class paywall-content berisi
-    # "Pilihan Editor:" -- di-skip, bukan isi artikel.
-    if "tempo.co" in url:
-        sesi_artikel = requests.Session()
-        sesi_artikel.headers.update({
-            "User-Agent": (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/149.0.0.0 Safari/537.36"
-            ),
-            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-        })
-        try:
-            time.sleep(random.uniform(0.8, 1.5))
-            resp = sesi_artikel.get(url, timeout=15)
-            if resp.status_code != 200:
-                return f"Gagal mengambil halaman (HTTP {resp.status_code})"
-            html = resp.text
-        except requests.RequestException as e:
-            return f"Gagal mengambil halaman ({type(e).__name__})"
-
-        soup = BeautifulSoup(html, "html.parser")
-        wrappers = soup.find_all("div", id="content-wrapper")
-        teks_list = []
-        for w in wrappers:
-            # Skip wrapper paywall -- berisi "Pilihan Editor:" bukan isi artikel
-            if "paywall-content" in (w.get("class") or []):
-                continue
-            teks = w.get_text(separator=" ", strip=True)
-            if teks:
-                teks_list.append(teks)
-
-        if not teks_list:
-            return "Konten tidak ditemukan"
-
-        isi = " ".join(teks_list)
-        # Bersihkan sisa noise "Pilihan Editor: ..." kalau masih ada
-        isi = re.sub(r'Pilihan Editor\s*:?\s*[^.!?]*[.!?]?', '', isi, flags=re.IGNORECASE)
-        isi = re.sub(r'\s{2,}', ' ', isi).strip()
-        return isi if isi else "Konten tidak ditemukan"
-
-    # ── Generic selector untuk sumber lain ────────────────────────────────────
-    html = ambil_halaman(url, progress_callback=progress_callback)
-    if not html:
-        return "Gagal mengambil halaman"
-    soup = BeautifulSoup(html, "html.parser")
-    domain_cocok = next((d for d in SELECTOR_KONTEN if d in url), None)
-    if domain_cocok:
-        tag, attrs = SELECTOR_KONTEN[domain_cocok]
-        kontainer = soup.find(tag, **attrs)
-        if kontainer:
-            for unwanted in kontainer.find_all(["script", "style", "div"], class_=re.compile("baca-juga|ads|related", re.I)):
-                unwanted.decompose()
-            paragraf = kontainer.find_all("p")
-            isi = " ".join(p.get_text(" ", strip=True) for p in paragraf)
-            isi = re.sub(r"\s+", " ", isi).strip()
-            return isi if isi else "Konten kosong"
-    return "Selector tidak ditemukan untuk domain ini"
 
 # =========================================================
-# FUNGSI UTAMA PENCARIAN
+# PENCARIAN (mesinnya ada di folder scraper_engine/)
 # =========================================================
-def _scrape_satu_sumber(nama_sumber, tema, max_halaman, tanggal_mulai, tanggal_akhir):
-    """
-    Helper buat dipanggil paralel oleh ThreadPoolExecutor.
-    PENTING: progress_callback di sini LOKAL (cuma append ke list), TIDAK langsung
-    menyentuh Streamlit. Streamlit gak thread-safe kalau widget di-update dari
-    banyak thread sekaligus -- log dikumpulkan dulu di thread worker, baru
-    di-flush ke UI asli dari main thread setelah future-nya selesai (lihat
-    cari_berita di bawah).
-    """
-    fungsi = SCRAPER_PER_SUMBER[nama_sumber]
-    local_log = []
-
-    def _local_callback(msg):
-        local_log.append(msg)
-
-    try:
-        if nama_sumber in SUMBER_DENGAN_FILTER_TANGGAL_NATIVE:
-            hasil = fungsi(
-                tema, max_halaman=max_halaman,
-                tanggal_mulai=tanggal_mulai, tanggal_akhir=tanggal_akhir,
-                progress_callback=_local_callback
-            )
-        else:
-            hasil = fungsi(tema, max_halaman=max_halaman, progress_callback=_local_callback)
-        return nama_sumber, hasil, local_log, None
-    except Exception as e:
-        return nama_sumber, [], local_log, str(e)
-
-def cari_berita(tema, sumber_dipilih, tanggal_mulai, tanggal_akhir, max_halaman, ambil_konten, match_persis=False, match_semua_kata=False, progress_callback=None):
-    semua_hasil = []
-
-    # Scraping paralel per sumber (I/O-bound, jadi thread cocok dan jauh lebih
-    # cepat daripada loop sekuensial). Log dari tiap thread di-flush ke UI
-    # SETELAH future selesai, dari main thread -- ini yang bikin aman dipakai
-    # bareng Streamlit.
-    max_workers = max(1, min(len(sumber_dipilih), 6))
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {
-            executor.submit(_scrape_satu_sumber, nama_sumber, tema, max_halaman, tanggal_mulai, tanggal_akhir): nama_sumber
-            for nama_sumber in sumber_dipilih
-        }
-        for future in as_completed(futures):
-            nama_sumber, hasil, local_log, error = future.result()
-            semua_hasil.extend(hasil)
-            if progress_callback:
-                for msg in local_log:
-                    progress_callback(f"[{nama_sumber}] {msg}")
-                if error:
-                    progress_callback(f"[ERROR] {nama_sumber}: {error}")
-                else:
-                    progress_callback(f"✅ {nama_sumber}: {len(hasil)} artikel ditemukan")
-
-    sudah_dilihat = set()
-    hasil_unik = []
-    for item in semua_hasil:
-        if item["link"] not in sudah_dilihat:
-            sudah_dilihat.add(item["link"])
-            hasil_unik.append(item)
-
-    # Filter frasa persis -- dilakukan SEBELUM ambil isi lengkap/ringkasan, supaya
-    # artikel yang gak relevan langsung dibuang duluan (hemat resource scraping
-    # & summarization). Dicek terhadap judul + ringkasan redaksi (kalau ada),
-    # karena keduanya sudah tersedia dari hasil listing tanpa request tambahan.
-    if match_persis and tema.strip():
-        hasil_unik = [
-            item for item in hasil_unik
-            if cocok_frasa_persis(f"{item.get('judul', '')} {item.get('ringkasan_redaksi') or ''}", tema)
-        ]
-
-    dt_mulai = datetime.combine(tanggal_mulai, datetime.min.time()) if tanggal_mulai else None
-    # PENTING: dt_akhir pakai max.time() (23:59:59), bukan min.time(), supaya artikel
-    # yang terbit di "hari akhir" (termasuk hari ini) gak ke-exclude gara-gara dianggap
-    # selesai jam 00:00:00. Ini bugfix dari versi sebelumnya.
-    dt_akhir = datetime.combine(tanggal_akhir, datetime.max.time()) if tanggal_akhir else None
-
-    hasil_final = []
-    for item in hasil_unik:
-        tgl = item["tanggal"]
-        if dt_mulai and dt_akhir:
-            if tgl is None:
-                item["catatan"] = "Tanggal tidak terbaca, cek manual"
-                hasil_final.append(item)
-            elif dt_mulai <= tgl <= dt_akhir:
-                hasil_final.append(item)
-        else:
-            hasil_final.append(item)
-
-    if ambil_konten:
-        total = len(hasil_final)
-        for i, item in enumerate(hasil_final, 1):
-            if not item.get("konten"):
-                if progress_callback:
-                    progress_callback(f"Mengambil isi [{i}/{total}]: {item['judul'][:60]}...")
-                item["konten"] = scrape_isi_artikel(item["link"], progress_callback=progress_callback)
-
-            konten = item.get("konten", "")
-            if konten and konten not in KONTEN_INVALID:
-                if progress_callback:
-                    progress_callback(f"Meringkas [{i}/{total}]: {item['judul'][:60]}...")
-                item["ringkasan"] = ringkas_ekstraktif(konten)
-
-    # Sentiment tagging -- selalu jalan (gratis, instan), pakai teks terbaik yang
-    # tersedia: isi lengkap kalau ada, kalau enggak fallback ke ringkasan redaksi/judul.
-    for item in hasil_final:
-        teks_sentimen = item.get("konten") or item.get("ringkasan_redaksi") or item.get("judul") or ""
-        if teks_sentimen and teks_sentimen not in KONTEN_INVALID:
-            label, skor = analisis_sentimen(teks_sentimen)
-            item["sentimen"] = label
-            item["sentimen_skor"] = skor
-
-    # Filter "semua kata" -- BEDA dari frasa persis, ini jalan SETELAH isi
-    # lengkap di-fetch (di atas), karena wajib cek seluruh isi artikel, bukan
-    # cuma judul/cuplikan. Trade-off: gak bisa "buang duluan sebelum fetch"
-    # kayak frasa persis, semua kandidat harus selesai di-fetch dulu baru disaring.
-    if match_semua_kata and tema.strip():
-        hasil_final = [
-            item for item in hasil_final
-            if cocok_semua_kata(f"{item.get('judul', '')} {item.get('konten') or ''}", tema)
-        ]
-
-    return hasil_final
-
 @st.cache_data(ttl=900, show_spinner=False)
-def cari_berita_cached(tema, sumber_dipilih, tanggal_mulai, tanggal_akhir, max_halaman, ambil_konten, match_persis, match_semua_kata=False, _progress_callback=None):
-    """
-    Wrapper cache (TTL 15 menit) di atas cari_berita. Parameter diawali underscore
-    (_progress_callback) dikecualikan Streamlit dari cache key -- soalnya fungsi
-    gak bisa di-hash, dan emang gak relevan buat nentuin apakah hasilnya sama.
-    Cache hit = gak ada scraping ulang sama sekali, jadi progress_callback gak
-    akan kepanggil; itu sudah benar (gak ada progress buat dilaporkan).
-    """
-    return cari_berita(
-        tema, sumber_dipilih, tanggal_mulai, tanggal_akhir,
-        max_halaman, ambil_konten, match_persis, match_semua_kata,
-        progress_callback=_progress_callback
-    )
+def _cari_tersimpan(tema, sumber_dipilih, tanggal_mulai, tanggal_akhir, max_halaman, ambil_konten,
+                    match_persis, match_semua_kata=False, _progress_callback=None):
+    return cari(tema, sumber_dipilih, tanggal_mulai, tanggal_akhir, max_halaman, ambil_konten,
+                match_persis, match_semua_kata, progress_callback=_progress_callback)
+
+
+def cari_berita_cached(**kw):
+    """Hasil disimpan 15 menit, KECUALI ada gangguan sementara: supaya pencarian ulang benar-benar mencoba lagi."""
+    hasil = _cari_tersimpan(**kw)
+    if any(l.status in ("jaringan", "http_error", "error") for l in hasil.laporan):
+        _cari_tersimpan.clear(**kw)
+    return hasil
+
 
 # =========================================================
 # MONITORING: WATCHLIST & RIWAYAT (Supabase)
@@ -2398,25 +1242,25 @@ def ambil_riwayat_dataframe(watchlist_id, limit=1000):
 # UI STREAMLIT
 # =========================================================
 st.title("📰 Scraper Berita Indonesia")
-st.caption("Cari berita dari CNBC Indonesia, CNN Indonesia, Detik, Kompas, Republika, Kumparan, Tempo.co, dan The Conversation berdasarkan tema dan rentang tanggal — gratis, tanpa API berbayar.")
+st.caption(f"Cari berita dari {len(SUMBER)} sumber berdasarkan tema dan rentang tanggal — gratis, tanpa API berbayar.")
 
 with st.sidebar:
     st.header("⚙️ Pengaturan Pencarian")
     tema = st.text_input("Tema / kata kunci berita", placeholder="contoh: kaesang")
     sumber_dipilih = st.multiselect(
         "Sumber berita",
-        options=list(SCRAPER_PER_SUMBER.keys()),
-        default=list(SCRAPER_PER_SUMBER.keys())
+        options=list(SUMBER),
+        default=list(SUMBER)
     )
     pakai_filter_tanggal = st.checkbox("Filter berdasarkan tanggal", value=False)
     if pakai_filter_tanggal:
         col1, col2 = st.columns(2)
         with col1:
-            tanggal_mulai = st.date_input("Dari tanggal")
+            tanggal_mulai = st.date_input("Dari tanggal", value=hari_ini_wib() - timedelta(days=1))
         with col2:
-            tanggal_akhir = st.date_input("Sampai tanggal")
+            tanggal_akhir = st.date_input("Sampai tanggal", value=hari_ini_wib())
     else:
-        tanggal_akhir = datetime.now().date()
+        tanggal_akhir = hari_ini_wib()
         tanggal_mulai = tanggal_akhir - timedelta(days=1)
         st.caption(
             f"ℹ️ Tanpa filter manual, pencarian otomatis dibatasi ke "
@@ -2486,6 +1330,8 @@ with tab_cari:
             st.warning("Masukkan tema berita dulu ya.")
         elif not sumber_dipilih:
             st.warning("Pilih minimal satu sumber berita.")
+        elif tanggal_mulai > tanggal_akhir:
+            st.warning("Tanggal awal harus sebelum tanggal akhir.")
         else:
             status_box = st.empty()
             progress_log = []
@@ -2495,7 +1341,7 @@ with tab_cari:
                 status_box.info("\n\n".join(progress_log[-5:]))
 
             with st.spinner("Sedang mengambil data..."):
-                hasil = cari_berita_cached(
+                pencarian = cari_berita_cached(
                     tema=tema,
                     sumber_dipilih=sumber_dipilih,
                     tanggal_mulai=tanggal_mulai,
@@ -2507,9 +1353,11 @@ with tab_cari:
                     _progress_callback=progress_callback,
                 )
             status_box.empty()
+            hasil = pencarian.artikel
             st.session_state.hasil = hasil
+            st.session_state.laporan = pencarian.laporan
             st.session_state.klaster = deteksi_klaster_berita(hasil)
-            st.success(f"Selesai! Ditemukan {len(hasil)} artikel unik.")
+            st.success(f"Selesai dalam {pencarian.durasi_s:.0f} detik. Ditemukan {len(hasil)} artikel unik.")
             log_event(SUPABASE, st.session_state["session_id"], "search", {
                 "tema": tema,
                 "sumber_dipilih": list(sumber_dipilih),
@@ -2522,6 +1370,17 @@ with tab_cari:
     # TAMPILKAN HASIL
     # =========================================================
     hasil = st.session_state.hasil
+    laporan = st.session_state.get("laporan", [])
+
+    if laporan:
+        bermasalah = [l for l in laporan if l.bermasalah]
+        judul_status = (f"⚠️ {len(bermasalah)} dari {len(laporan)} sumber bermasalah: "
+                        + ", ".join(l.nama for l in bermasalah)) if bermasalah else f"✅ Semua {len(laporan)} sumber merespons"
+        with st.expander(judul_status):
+            st.dataframe(pd.DataFrame([{
+                "Sumber": l.nama, "Status": LABEL_STATUS[l.status], "Ditemukan": l.ditemukan,
+                "Dipakai": l.dipakai, "Isi gagal": l.isi_gagal, "Detik": l.durasi_s, "Keterangan": l.pesan,
+            } for l in laporan]), hide_index=True, use_container_width=True)
 
     if hasil:
         st.subheader(f"Hasil: {len(hasil)} artikel")
@@ -2587,6 +1446,9 @@ with tab_cari:
                     if item.get("catatan"):
                         st.warning(item["catatan"])
 
+                    if item.get("penulis"):
+                        st.caption(f"✍️ {item['penulis']}")
+
                     if item.get("sentimen"):
                         emoji_sentimen = {"Positif": "🟢", "Negatif": "🔴", "Netral": "⚪"}.get(item["sentimen"], "⚪")
                         st.caption(f"{emoji_sentimen} Sentimen: {item['sentimen']} (perkiraan kasar, lexicon-based)")
@@ -2595,7 +1457,7 @@ with tab_cari:
                         st.markdown("**📝 Ringkasan Otomatis:**")
                         st.write(item["ringkasan"])
 
-                    konten_valid = item.get("konten") and item["konten"] not in KONTEN_INVALID
+                    konten_valid = bool(item.get("konten"))
 
                     if item.get("ringkasan_ai"):
                         st.markdown("**✨ Ringkasan AI (Gemini):**")
@@ -2627,14 +1489,14 @@ with tab_cari:
 
             def buat_csv(data):
                 output = io.StringIO()
-                kolom = ["sumber", "judul", "link", "tanggal_teks", "tanggal",
+                kolom = ["sumber", "judul", "penulis", "link", "tanggal_teks", "tanggal",
                          "ringkasan", "ringkasan_ai", "ringkasan_redaksi", "sentimen", "konten", "catatan"]
                 writer = csv.DictWriter(output, fieldnames=kolom, extrasaction="ignore")
                 writer.writeheader()
                 for item in data:
                     baris = dict(item)
                     if isinstance(baris.get("tanggal"), datetime):
-                        baris["tanggal"] = baris["tanggal"].strftime("%Y-%m-%d")
+                        baris["tanggal"] = baris["tanggal"].strftime("%Y-%m-%d %H:%M")
                     writer.writerow(baris)
                 return output.getvalue()
 
@@ -2643,7 +1505,7 @@ with tab_cari:
                 for item in data:
                     salinan = dict(item)
                     if isinstance(salinan.get("tanggal"), datetime):
-                        salinan["tanggal"] = salinan["tanggal"].strftime("%Y-%m-%d")
+                        salinan["tanggal"] = salinan["tanggal"].strftime("%Y-%m-%d %H:%M")
                     salinan_semua.append(salinan)
                 return json.dumps(salinan_semua, ensure_ascii=False, indent=2)
 
@@ -3014,7 +1876,7 @@ with tab_cari:
                     st.warning("Pilih minimal 1 artikel untuk generate report.")
 
     else:
-        st.info("Masukkan tema di sidebar lalu klik **Cari Berita** untuk mulai.")
+        st.info("Tidak ada artikel yang cocok. Coba perlebar rentang tanggal atau ganti kata kunci." if laporan else "Masukkan tema di sidebar lalu klik **Cari Berita** untuk mulai.")
 
 with tab_monitoring:
     # log_event(SUPABASE, st.session_state["session_id"], "tab_switch", {"nama_tab": "Monitoring"}) --turn off reduce database stream
@@ -3043,8 +1905,8 @@ with tab_monitoring:
                     kata_kunci_baru = st.text_input("Kata kunci pencarian", placeholder="contoh: rupiah")
                     sumber_baru = st.multiselect(
                         "Sumber yang dipantau",
-                        options=list(SCRAPER_PER_SUMBER.keys()),
-                        default=list(SCRAPER_PER_SUMBER.keys())
+                        options=list(SUMBER),
+                        default=list(SUMBER)
                     )
                     exact_baru = st.checkbox("Cari frasa persis (exact match)", value=False, key="exact_match_watchlist")
                     submit_watchlist = st.form_submit_button("Tambah ke Watchlist", type="primary", use_container_width=True)
@@ -3098,7 +1960,7 @@ with tab_monitoring:
                         with col_refresh:
                             if st.button("🔄 Refresh", key=f"refresh_wl_{wl['id']}", use_container_width=True):
                                 with st.spinner(f"Refresh '{wl['nama_topik']}'..."):
-                                    tgl_akhir_wl = datetime.now().date()
+                                    tgl_akhir_wl = hari_ini_wib()
                                     tgl_mulai_wl = tgl_akhir_wl - timedelta(days=1)
                                     hasil_wl = cari_berita_cached(
                                         tema=wl["kata_kunci"],
@@ -3109,7 +1971,7 @@ with tab_monitoring:
                                         ambil_konten=True,
                                         match_persis=wl.get("exact_match", False),
                                         _progress_callback=None,
-                                    )
+                                    ).artikel
                                     jumlah_baru = simpan_artikel_history(wl["id"], hasil_wl)
                                 st.success(f"{jumlah_baru} artikel baru disimpan (dari {len(hasil_wl)} ditemukan).")
                                 log_event(SUPABASE, st.session_state["session_id"], "watchlist_action", {
