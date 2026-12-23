@@ -28,7 +28,8 @@ MAKS_TIER = 5
 MAKS_ISTILAH = 10
 TIER_USULAN = {        # titik awal saja; pengguna mengubahnya di aplikasi
     "Kompas": 1, "Tempo.co": 1, "Detik": 1, "CNN Indonesia": 1, "CNBC Indonesia": 1, "Antara": 1,
-    "Liputan6": 2, "Republika": 2, "Kumparan": 2, "Tribunnews": 2, "Suara.com": 3, "The Conversation": 3,
+    "Bisnis.com": 1, "Liputan6": 2, "Republika": 2, "Kumparan": 2, "Tribunnews": 2, "Jawa Pos": 2,
+    "Media Indonesia": 2, "Metro TV": 2, "TVOne": 2, "Katadata": 2, "Tirto": 2, "Suara.com": 3, "The Conversation": 3,
 }
 KOLOM_KAMUS = ["aktif", "kategori", "nama", "kata_kunci"]
 

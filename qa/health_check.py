@@ -20,8 +20,9 @@ from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 
 from scraper_engine import SUMBER, hari_ini_wib, parse_tanggal, pencarian, sekarang_wib
-from scraper_engine.jaringan import Klien
-from scraper_engine.konten import HALAMAN_VIDEO, ambil_konten
+from scraper_engine.jaringan import Klien, domain_utama
+from scraper_engine.konten import HALAMAN_VIDEO, SELECTOR, ambil_konten
+from scraper_engine.sumber import AWALAN_CADANGAN
 
 FILTER_TANGGAL_ASLI = {"CNBC Indonesia", "CNN Indonesia", "Detik", "Kompas", "Republika", "Tempo.co", "The Conversation"}
 WAJAR_KOSONG = {"The Conversation"}
@@ -89,7 +90,9 @@ def cek(nama, tema, halaman, mulai, akhir, n_sampel):
     h["contoh_tanggal"] = [{"teks": a["tanggal_teks"], "parse": str(a["tanggal"])} for a in artikel[:3]]
     if h["pct_tanggal_terbaca"] < 90:
         h["alasan"].append(f"Tanggal terbaca hanya {h['pct_tanggal_terbaca']}%")
-    if nama in FILTER_TANGGAL_ASLI and (h["pct_dalam_rentang"] or 0) < 90:
+    if lap.pesan.startswith(AWALAN_CADANGAN):      # jalur utama ditolak: ada hasil, tapi jangan disebut sehat
+        h["alasan"].append(lap.pesan)
+    elif nama in FILTER_TANGGAL_ASLI and (h["pct_dalam_rentang"] or 0) < 90:
         h["alasan"].append(f"Hanya {h['pct_dalam_rentang']}% dalam rentang")
     if h["pct_tanggal_masa_depan"]:
         h["alasan"].append(f"{h['pct_tanggal_masa_depan']}% tanggal di masa depan")
@@ -109,6 +112,8 @@ def cek(nama, tema, halaman, mulai, akhir, n_sampel):
         ada_penulis += bool(k.penulis)
         if k.teks:
             ok, cara[k.cara] = ok + 1, cara.get(k.cara, 0) + 1
+            if k.cara == "tebakan":
+                h["sidik"] = sidik(_terakhir.get("r"))
             if k.tanggal and a["tanggal"] and abs(k.tanggal - a["tanggal"]) > a["_toleransi"] + jam and a["tanggal"].hour + a["tanggal"].minute:
                 h["alasan"].append(f"Jam terbit beda: daftar {a['tanggal']}, halaman artikel {k.tanggal}")
         else:
@@ -118,7 +123,8 @@ def cek(nama, tema, halaman, mulai, akhir, n_sampel):
     if sampel and h["pct_konten_berhasil"] < 70:
         h["alasan"].append(f"Isi artikel berhasil hanya {h['pct_konten_berhasil']}%")
     if cara.get("tebakan"):
-        h["alasan"].append("Selector isi tidak cocok lagi, sementara memakai tebakan: perbarui SELECTOR di konten.py")
+        kenapa = "tidak cocok lagi" if domain_utama(sampel[0]["link"]) in SELECTOR else "belum ada"
+        h["alasan"].append(f"Selector isi {kenapa}, sementara memakai tebakan: perbarui SELECTOR di konten.py")
     if h["alasan"]:
         h["status"] = "menurun"
     return h

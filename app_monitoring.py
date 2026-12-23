@@ -268,7 +268,9 @@ with tab_data:
         with st.expander("Baca artikel"):
             pilih = st.selectbox("Artikel", df["link"], format_func=dict(zip(df["link"], df["judul"])).get, label_visibility="collapsed")
             r = df[df["link"] == pilih].iloc[0]
-            waktu = f"{tgl(r['tanggal'])} {r['tanggal']:%H:%M} WIB" if pd.notna(r["tanggal"]) else "tanggal tidak diketahui"
+            waktu = tgl(r["tanggal"]) if pd.notna(r["tanggal"]) else "tanggal tidak diketahui"
+            if pd.notna(r["tanggal"]) and "Jam terbit tidak tersedia" not in r["catatan"]:
+                waktu += f" {r['tanggal']:%H:%M} WIB"
             st.caption(" · ".join(filter(None, [r["media"], r["penulis"], waktu])))
             st.text(r["konten"] or r["ringkasan"] or "Isi artikel tidak tersedia.")
             st.link_button("Buka di situs aslinya", pilih)

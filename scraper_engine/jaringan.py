@@ -82,6 +82,7 @@ class Klien:
         self.jeda = jeda
         self.log = log or (lambda pesan: None)
         self.catatan = []
+        self.keterangan = ""       # penjelasan dari sumber untuk laporan, mis. "hasil dari sitemap"
         self._gagal = {}
         self._kunci = threading.Lock()
 

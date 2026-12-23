@@ -103,7 +103,7 @@ def test_pptx(n):
     prs = Presentation(io.BytesIO(buat_pptx(df, "Rupiah", "20 Des 2026", "tidak ada", "Kompas", ["Catatan"])))
     grafik = [s.chart for sl in prs.slides for s in sl.shapes if s.has_chart]
     assert grafik and all(sl.shapes.title.text for sl in prs.slides)
-    assert sum(grafik[0].plots[0].series[0].values) == n
+    assert sum(grafik[0].plots[0].series[0].values) == df["media"].value_counts().head(12).sum()      # slide memuat 12 media teratas
 
 
 def test_pptx_kosong_ditolak():

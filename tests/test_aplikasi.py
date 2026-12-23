@@ -28,7 +28,7 @@ def test_app_lama(hasil):
     klik(at, "🔍 Cari Berita")
     assert not at.exception
     assert "Ditemukan 60 artikel" in at.success[0].value
-    assert any("1 dari 12 sumber bermasalah: Tempo.co" in e.label for e in at.expander)
+    assert any(f"1 dari {len(SUMBER)} sumber bermasalah: Tempo.co" in e.label for e in at.expander)
 
 
 def test_monitoring_alur_lengkap(hasil):

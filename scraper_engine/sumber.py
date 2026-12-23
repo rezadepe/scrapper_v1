@@ -6,13 +6,15 @@ Fungsi TIDAK mengurus: filter tanggal akhir, dedup, retry, jeda, atau isi artike
 
 Menambah sumber baru:
 1. Paling mudah: kalau situsnya punya Google News sitemap (cari "Sitemap:" di robots.txt),
-   cukup tambah satu baris _dari_sitemap(...) di SUMBER.
+   cukup tambah satu baris _dari_sitemap(...) di SUMBER. Kalau nama sitemap-nya berubah-ubah
+   dan hanya tercantum di sebuah indeks, pakai _dari_indeks(...).
 2. Kalau tidak: tulis fungsi baru meniru salah satu di bawah, lalu daftarkan di SUMBER.
 3. Kalau isi artikelnya tidak terambil: tambah selector di konten.py.
 
-Struktur semua sumber kecuali CNBC, CNN, dan Detik diperiksa ulang langsung
-di situsnya pada 23 Desember 2026.
+Struktur semua sumber kecuali CNBC, CNN, Detik, dan Bisnis.com diperiksa ulang langsung
+di situsnya pada 23 Desember 2026. Bisnis.com baru diketahui dari robots.txt-nya saja.
 """
+import html
 import json
 import re
 import threading
@@ -20,11 +22,14 @@ import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import zip_longest
 from typing import Callable
-from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.parse import unquote, urlencode, urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
 
 from bs4 import BeautifulSoup
 
+from .jaringan import domain_utama
 from .tanggal import (batas_hari_unix, daftar_hari, dari_iso, dari_unix, parse_tanggal,
                       parse_tanggal_toleransi)
 from .teks import bersihkan_isi_html, cocok_semua_kata, rapikan, slug
@@ -43,8 +48,8 @@ def _artikel(sumber, judul, link, tanggal=None, tanggal_teks=None, ringkasan=Non
     }
 
 
-def _sup(html):
-    return BeautifulSoup(html, "html.parser")
+def _sup(teks):
+    return BeautifulSoup(teks, "html.parser")
 
 
 def _teks(tag):
@@ -127,6 +132,34 @@ def _waktu_kompas(link):
         return None
 
 
+AWALAN_CADANGAN = "Pencarian situs ditolak"      # dikenali juga oleh health check
+
+
+def _kompas_dari_sitemap(klien, tema, kode):
+    """
+    Pencarian ditolak: baca news sitemap yang diumumkan Kompas sendiri di robots.txt, sekali saja.
+    Kalau itu juga ditolak atau tidak ada, berhenti; laporan memuat penolakan aslinya.
+    """
+    robots = _unduh_simpan(klien, "https://www.kompas.com/robots.txt", str)
+    if not robots:
+        return []
+    aturan = RobotFileParser()
+    aturan.parse(robots.splitlines())
+    peta = [(u, "") for u in re.findall(r"^\s*sitemap\s*:\s*(\S+)", robots, re.I | re.M) if aturan.can_fetch("*", u)]
+    try:
+        baris = _telusuri_sitemap(klien, _pilih_sitemap(peta, "kompas.com"))
+    except StrukturBerubah:
+        return []
+    hasil = [_artikel("Kompas", judul, link, _waktu_kompas(link) or tgl, teks)
+             for judul, link, tgl, teks, _ in baris if cocok_semua_kata(judul, tema)]
+    if hasil:
+        klien.keterangan = (f"{AWALAN_CADANGAN} (HTTP {kode}), hasil diambil dari sitemap resminya: "
+                            "hanya berita terbaru, dicocokkan ke judul saja")
+    elif baris:
+        klien.keterangan = "Sitemap beritanya terbaca, tapi tidak ada judul terbaru yang cocok"
+    return hasil
+
+
 def kompas(klien, tema, halaman, mulai, akhir):
     hasil = []
     for p in range(1, halaman + 1):
@@ -137,6 +170,8 @@ def kompas(klien, tema, halaman, mulai, akhir):
             q["page"] = p
         r = klien.ambil(f"https://search.kompas.com/search?{urlencode(q)}")
         if not r.ok:
+            if r.status == "diblokir" and not hasil:
+                return _kompas_dari_sitemap(klien, tema, r.kode)
             break
         item = _sup(r.teks).select("div.articleItem")
         for art in item:
@@ -197,12 +232,15 @@ def _liputan6_item(item):
 def liputan6(klien, tema, halaman, mulai, akhir):
     """
     /search dilarang robots.txt dan mengalihkan parameter lama ke homepage, jadi dipakai
-    halaman tag (/tag/<tema>, terbaru dulu). Tema yang tidak punya tag dicari di indeks harian.
+    halaman tag (/tag/<tema>, terbaru dulu). Tema yang tidak punya tag, atau tag-nya tidak punya
+    berita di rentang yang diminta, dicari di indeks harian (paling banyak `halaman` permintaan lagi).
     """
     dasar, hasil, s = "https://www.liputan6.com", [], slug(tema)
     for p in range(1, halaman + 1):
         r = klien.ambil(f"{dasar}/tag/{s}" + (f"?page={p}" if p > 1 else ""))
         if not r.ok:
+            if r.kode == 404:      # tag memang tidak ada, bukan gangguan
+                klien.catatan[-1]["status"] = "ok"
             break
         if "/tag/" not in urlsplit(r.url).path:
             break
@@ -210,7 +248,7 @@ def liputan6(klien, tema, halaman, mulai, akhir):
         hasil += baru
         if not baru or _terlalu_lama(baru, mulai):
             break
-    if hasil or not (mulai and akhir):
+    if not (mulai and akhir) or any(a["tanggal"] is None or mulai <= a["tanggal"].date() <= akhir for a in hasil):
         return hasil
 
     sisa = halaman
@@ -230,27 +268,61 @@ def liputan6(klien, tema, halaman, mulai, akhir):
 
 
 # ---------------------------------------------- Sumber berbasis News sitemap
-_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
-       "news": "http://www.google.com/schemas/sitemap-news/0.9"}
 _CACHE_SITEMAP, _KUNCI_SITEMAP, UMUR_SITEMAP = {}, threading.Lock(), 300
+MAKS_TELUSUR = 10          # permintaan per penelusuran indeks sitemap, termasuk indeksnya
+
+
+def _akar_sitemap(xml):
+    try:
+        akar = ET.fromstring(xml.lstrip("\ufeff \r\n\t").encode("utf-8"))
+    except ET.ParseError:
+        raise StrukturBerubah("sitemap bukan XML yang valid")
+    if not akar.tag.endswith(("urlset", "sitemapindex")):
+        raise StrukturBerubah("bukan format sitemap")
+    return akar
+
+
+def _isi(unsur, jalur):
+    return rapikan(unsur.findtext(jalur))      # {*} = namespace apa pun; situs tidak selalu menulisnya sama
+
+
+def _baca_loc(xml):
+    """Sitemap biasa atau indeks -> [(link, lastmod)]."""
+    return [(_isi(u, "{*}loc"), _isi(u, "{*}lastmod")) for u in _akar_sitemap(xml) if _isi(u, "{*}loc")]
 
 
 def baca_news_sitemap(xml):
     """XML news sitemap -> [(judul, link, tanggal, tanggal_teks, kata_kunci)]."""
-    try:
-        akar = ET.fromstring(xml.encode("utf-8") if isinstance(xml, str) else xml)
-    except ET.ParseError:
-        raise StrukturBerubah("sitemap bukan XML yang valid")
-    if not akar.tag.endswith("urlset"):
+    akar, hasil = _akar_sitemap(xml), []
+    if akar.tag.endswith("sitemapindex"):
         raise StrukturBerubah("bukan format news sitemap")
-    hasil = []
-    for u in akar.findall("sm:url", _NS):
-        def isi(jalur):
-            return rapikan(u.findtext(jalur, "", _NS))
-        judul, link, tgl = isi("news:news/news:title"), isi("sm:loc"), isi("news:news/news:publication_date")
+    for u in akar:
+        judul, link, tgl = html.unescape(_isi(u, "{*}news/{*}title")), _isi(u, "{*}loc"), _isi(u, "{*}news/{*}publication_date")
         if judul and link:
-            hasil.append((judul, link, dari_iso(tgl), tgl, isi("news:news/news:keywords").replace("-", " ")))
+            hasil.append((judul, link, parse_tanggal(tgl), tgl, _isi(u, "{*}news/{*}keywords").replace("-", " ")))
+    if len(akar) and not hasil:
+        raise StrukturBerubah("sitemap tidak memuat judul berita")
     return hasil
+
+
+def _unduh_simpan(klien, url, baca):
+    """baca(isi halaman), disimpan UMUR_SITEMAP detik. None = permintaan gagal (sudah tercatat di klien)."""
+    with _KUNCI_SITEMAP:
+        simpan = _CACHE_SITEMAP.get(url)
+    if simpan and time.monotonic() - simpan[0] < UMUR_SITEMAP:
+        return simpan[1]
+    r = klien.ambil(url, jeda=0.3)
+    if not r.ok:
+        return None
+    hasil = baca(r.teks)
+    with _KUNCI_SITEMAP:
+        _CACHE_SITEMAP[url] = (time.monotonic(), hasil)
+    return hasil
+
+
+def _saring_baris(nama, baris, tema):
+    return [_artikel(nama, judul, link, tgl, teks, kunci) for judul, link, tgl, teks, kunci in baris
+            if cocok_semua_kata(f"{judul} {kunci}", tema)]
 
 
 def _dari_sitemap(nama, daftar_url):
@@ -261,28 +333,139 @@ def _dari_sitemap(nama, daftar_url):
     def ambil(klien, tema, halaman, mulai, akhir):
         hasil, gagal = [], 0
         for url in daftar_url:
-            with _KUNCI_SITEMAP:
-                simpan = _CACHE_SITEMAP.get(url)
-            if simpan and time.monotonic() - simpan[0] < UMUR_SITEMAP:
-                baris = simpan[1]
-            else:
-                r = klien.ambil(url, jeda=0.3)
-                if not r.ok:
-                    continue
-                try:
-                    baris = baca_news_sitemap(r.teks)
-                except StrukturBerubah:
-                    gagal += 1
-                    continue
-                with _KUNCI_SITEMAP:
-                    _CACHE_SITEMAP[url] = (time.monotonic(), baris)
-            for judul, link, tgl, teks, kunci in baris:
-                if cocok_semua_kata(f"{judul} {kunci}", tema):
-                    hasil.append(_artikel(nama, judul, link, tgl, teks, kunci))
+            try:
+                hasil += _saring_baris(nama, _unduh_simpan(klien, url, baca_news_sitemap) or [], tema)
+            except StrukturBerubah:
+                gagal += 1
         if gagal == len(daftar_url):
             raise StrukturBerubah("semua sitemap tidak valid")
         return hasil
     return ambil
+
+
+def _pilih_sitemap(daftar, domain, larang=None):
+    """
+    [(url, lastmod)] -> url yang layak dibaca: jalurnya memuat "news", terbaru dulu, bergantian antar
+    jenis (article, editorial, ...) supaya satu jenis tidak menghabiskan jatah. Kalau tidak ada: 3 pertama.
+    """
+    boleh = [(u, t) for u, t in daftar if domain_utama(u) == domain and not (larang and larang.search(urlsplit(u).path))]
+    berita, jenis = [x for x in boleh if "news" in urlsplit(x[0]).path.lower()], {}
+    if not berita:
+        return [u for u, _ in boleh[:3]]
+    for u, _ in sorted(berita, reverse=True, key=lambda x: (parse_tanggal(x[1]) or datetime.min,
+                                                            [int(n) for n in re.findall(r"\d+", x[0])])):
+        jenis.setdefault(re.sub(r"\d+", "", u), []).append(u)
+    return [u for baris in zip_longest(*jenis.values()) for u in baris if u][:MAKS_TELUSUR - 1]
+
+
+def _baca_sitemap(xml):
+    """Return (anak indeks, None) atau (None, baris berita)."""
+    if _akar_sitemap(xml).tag.endswith("sitemapindex"):
+        return _baca_loc(xml), None
+    return None, baca_news_sitemap(xml)
+
+
+def _telusuri_sitemap(klien, url_awal, larang=None):
+    """
+    Dari indeks sitemap (atau langsung sitemap) ke baris berita di dalamnya, format baca_news_sitemap().
+    Paling banyak satu tingkat indeks tambahan dan MAKS_TELUSUR permintaan; berhenti begitu ditolak.
+    """
+    antrean, dikunjungi, hasil, terbaca, gagal = [(u, 0) for u in url_awal], set(), [], 0, 0
+    while antrean and len(dikunjungi) < MAKS_TELUSUR:
+        url, tingkat = antrean.pop(0)
+        if url in dikunjungi:
+            continue
+        dikunjungi.add(url)
+        try:
+            isi = _unduh_simpan(klien, url, _baca_sitemap)
+        except StrukturBerubah:
+            terbaca += 1
+            continue
+        if isi is None:
+            gagal += 1
+            if klien.catatan[-1]["status"] == "diblokir":
+                break
+            continue
+        anak, baris = isi
+        if baris is not None:
+            terbaca, hasil = terbaca + 1, hasil + baris
+        elif tingkat < 2:
+            antrean = [(u, tingkat + 1) for u in _pilih_sitemap(anak, domain_utama(url), larang)] + antrean
+    if not hasil and (terbaca or not gagal):
+        raise StrukturBerubah("tidak ada news sitemap yang bisa dibaca")
+    return hasil
+
+
+def _dari_indeks(nama, url, larang=None):
+    """Seperti _dari_sitemap, tapi alamat news sitemap dicari dari indeksnya. `larang`: jalur terlarang di robots.txt."""
+    larang = re.compile(larang) if larang else None
+
+    def ambil(klien, tema, halaman, mulai, akhir):
+        baris = _telusuri_sitemap(klien, [url], larang)
+        return _saring_baris(nama, [b for b in baris if not (larang and larang.search(urlsplit(b[1]).path))], tema)
+    return ambil
+
+
+# ----------------------------------------------------------------------- Tirto
+def _judul_dari_link(link):
+    """.../banjir-rendam-jakarta-ie6L -> "Banjir rendam jakarta". Bagian terakhir adalah ID artikel."""
+    teks = rapikan(unquote(urlsplit(link).path).rstrip("/").rpartition("/")[2].rpartition("-")[0].replace("-", " "))
+    return teks[:1].upper() + teks[1:]
+
+
+def tirto(klien, tema, halaman, mulai, akhir):
+    """
+    /search dilarang robots.txt dan news sitemap-nya mati, jadi dipakai sitemap biasa (sekitar 3 hari).
+    Isinya hanya link dan tanggal: judul sementara disusun dari link, lalu diganti judul asli ketika
+    halaman artikelnya diambil. Jam terbit tidak ada di mana pun, jadi tidak diisi.
+    """
+    baris = _unduh_simpan(klien, "https://tirto.id/sitemap/s/sitemap_latest.xml", _baca_loc)
+    if baris is None:
+        return []
+    baris = [(_judul_dari_link(link), link, tgl) for link, tgl in baris]
+    if not any(j for j, _, _ in baris):
+        raise StrukturBerubah("sitemap tidak memuat link artikel")
+    return [{**_artikel("Tirto", judul, link, parse_tanggal(tgl), tgl), "_judul_sementara": True}
+            for judul, link, tgl in baris if cocok_semua_kata(judul, tema)]
+
+
+# ------------------------------------------------------------------- Jawa Pos
+def jawa_pos(klien, tema, halaman, mulai, akhir):
+    """
+    Daftar artikel ada di JSON halaman pencarian, link-nya di HTML; dicocokkan lewat article_id.
+    Tanpa filter tanggal dan urutannya hanya kira-kira terbaru dulu, jadi semua halaman yang diminta dibaca.
+    """
+    hasil, sudah = [], set()
+    for p in range(1, halaman + 1):
+        r = klien.ambil(f"https://www.jawapos.com/search?{urlencode({'q': tema, 'page': p})}")
+        if not r.ok:
+            break
+        sup = _sup(r.teks)
+        try:
+            daftar = json.loads(sup.select_one("script#__NEXT_DATA__").string)["props"]["pageProps"]["initialArticles"]
+            daftar = {str(a["article_id"]): a for a in daftar if a.get("title")}
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise StrukturBerubah("halaman pencarian tidak lagi memuat daftar artikel (__NEXT_DATA__)")
+        link = {}
+        for a in sup.select("a[href]"):
+            u = urlsplit(urljoin("https://www.jawapos.com", a["href"]))
+            m = re.search(r"/(\d{6,})/[^/]+/?$", u.path)
+            if m and domain_utama(u.geturl()) == "jawapos.com":
+                link.setdefault(m[1], f"https://{u.netloc}{u.path}")
+        if daftar and not daftar.keys() & link.keys():
+            raise StrukturBerubah("link artikel tidak ditemukan di halaman pencarian")
+        if daftar.keys() - link.keys():
+            klien.log(f"⚠️ {len(daftar.keys() - link.keys())} artikel dilewati karena link-nya tidak ditemukan")
+        baru = [i for i in daftar if i in link and i not in sudah]
+        if not baru:
+            break
+        sudah.update(baru)
+        for i in baru:
+            a = daftar[i]
+            nama = [rapikan(o.get("name")) for o in a.get("authors") or [] if isinstance(o, dict)]
+            hasil.append(_artikel("Jawa Pos", a["title"], link[i], parse_tanggal(a.get("published_at")), a.get("published_at"),
+                                  a.get("description"), penulis=", ".join(filter(None, nama))))
+    return hasil
 
 
 # ----------------------------------------------------------------------- Tempo
@@ -379,6 +562,12 @@ class Sumber:
     nama: str
     ambil: Callable
     catatan: str = ""
+    saat_ditolak: str = ""      # saran yang ditambahkan ke laporan ketika situs menolak
+
+
+_TERBARU = "hanya beberapa hari terakhir"
+_LOKAL = ("Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: "
+          "jalankan aplikasi di komputer sendiri (caranya di README)")
 
 
 def _kanal(pola, *nama):
@@ -389,21 +578,30 @@ SUMBER = {s.nama: s for s in [
     Sumber("CNBC Indonesia", _transmedia_api("CNBC Indonesia", "https://www.cnbcindonesia.com/api/v2/search-result", "1 4")),
     Sumber("CNN Indonesia", _transmedia_api("CNN Indonesia", "https://www.cnnindonesia.com/api/v3/search", "1")),
     Sumber("Detik", detik),
-    Sumber("Kompas", kompas),
+    Sumber("Kompas", kompas, "bisa menolak server cloud", _LOKAL),
     Sumber("Republika", republika),
     Sumber("Liputan6", liputan6),
     Sumber("Kumparan", _dari_sitemap("Kumparan", _kanal(
         "https://kumparan.com/sitemap_channel_{}.xml", "news", "bisnis", "tekno-sains", "entertainment",
-        "otomotif", "woman", "mom", "food-travel", "bola-sports", "bolanita")),
-        "hanya beberapa hari terakhir"),
-    Sumber("Tempo.co", tempo, "sering menolak server luar negeri"),
+        "otomotif", "woman", "mom", "food-travel", "bola-sports", "bolanita")), _TERBARU),
+    Sumber("Tempo.co", tempo, "sering menolak server luar negeri", _LOKAL),
     Sumber("The Conversation", the_conversation, "sedikit artikel per minggu"),
     Sumber("Antara", antara),
     Sumber("Tribunnews", _dari_sitemap("Tribunnews", _kanal(
         "https://www.tribunnews.com/{}/sitemap-news.xml", "nasional", "regional", "internasional", "bisnis",
         "metropolitan", "new-economy", "kesehatan", "pendidikan", "techno", "seleb", "sport", "lifestyle",
-        "otomotif", "travel")), "hanya beberapa hari terakhir"),
+        "otomotif", "travel")), _TERBARU, _LOKAL),
     Sumber("Suara.com", _dari_sitemap("Suara.com", _kanal(
         "https://www.suara.com/{}/sitemap-news.xml", "news", "bisnis", "kotaksuara", "tekno", "health",
-        "lifestyle", "entertainment", "otomotif", "bola", "sport")), "hanya beberapa hari terakhir"),
+        "lifestyle", "entertainment", "otomotif", "bola", "sport")), _TERBARU),
+    Sumber("Jawa Pos", jawa_pos),
+    Sumber("TVOne", _dari_sitemap("TVOne", ["https://www.tvonenews.com/sitemap/news/news-sitemap.xml"]), _TERBARU),
+    Sumber("Metro TV", _dari_sitemap("Metro TV", ["https://www.metrotvnews.com/sitemap/sitemap-news.xml"]), _TERBARU),
+    Sumber("Media Indonesia", _dari_indeks("Media Indonesia", "https://mediaindonesia.com/sitemap.xml"), _TERBARU),
+    Sumber("Katadata", _dari_sitemap("Katadata", _kanal(
+        "https://katadata.co.id/sitemap/{}/sitemap_news.xml", "berita", "finansial", "digital", "ekonomi-hijau",
+        "indepth", "lifestyle", "infografik", "info")), _TERBARU),
+    Sumber("Bisnis.com", _dari_indeks("Bisnis.com", "https://www.bisnis.com/sitemap.xml",
+                                      r"^/(?:rss|feed|interaktif|spektrum|wp-[^/]*|admin|cdn-cgi)/"), _TERBARU),
+    Sumber("Tirto", tirto, "hanya beberapa hari terakhir, tanpa jam terbit"),
 ]}

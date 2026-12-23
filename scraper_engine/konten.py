@@ -31,8 +31,18 @@ SELECTOR = {
     "antaranews.com": ["div.post-content"],
     "tribunnews.com": ["div.txt-article"],
     "suara.com": ["div.article-content"],
+    "jawapos.com": ["div.prose"],
+    "tvonenews.com": ["div.detail-content"],
+    "metrotvnews.com": ["div.news-text"],
+    "mediaindonesia.com": ["div.article"],
+    "katadata.co.id": ["div.detail-body"],
+    "tirto.id": ["div.content-text-editor"],
+    # bisnis.com belum pernah diperiksa: sementara mengandalkan itemprop dan tebakan
 }
-HALAMAN_VIDEO = re.compile(r"^https?://(?:20\.detik|video\.[^/]+)|/(?:video|foto)/", re.I)
+HALAMAN_VIDEO = re.compile(r"^https?://(?:20\.detik|video\.[^/]+|(?:www\.)?metrotvnews\.com/play/)|/(?:video|foto)/", re.I)
+# Nama situs yang ditulis di kolom penulis, kalau berbeda dari nama domainnya
+_MEREK = {"jawapos.com": r"jawa\s*pos", "metrotvnews.com": r"metro\s*tv", "tvonenews.com": r"tv\s*one",
+          "mediaindonesia.com": r"media\s*indonesia"}
 _KELAS_BUANG = re.compile(r"(?:^|[\s_-])(?:baca-?juga|ads?|advert\w*|iklan|related|terkait|paradetail|alert|text-muted|comment\w*)(?:$|[\s_-])", re.I)
 _PARAGRAF_BUANG = re.compile(r"^(?:baca juga|lihat juga|simak juga|pilihan editor|pilihan redaksi|scroll to continue|advertisement)\b", re.I)
 
@@ -45,6 +55,7 @@ class HasilKonten:
     penulis: str = ""
     tanggal: Optional[datetime] = None
     pesan: str = ""
+    judul: str = ""              # og:title, dipakai kalau judul dari daftar hanya sementara
 
 
 def _isi_wadah(wadah):
@@ -57,8 +68,15 @@ def _isi_wadah(wadah):
     baris = [rapikan(p.get_text(" ", strip=True)) for p in wadah.find_all("p")]
     isi = " ".join(b for b in baris if b and not _PARAGRAF_BUANG.match(b))
     penuh = rapikan(wadah.get_text(" ", strip=True))
-    # Sebagian halaman memisahkan paragraf dengan <br>, bukan <p>
-    return isi if len(isi) >= 0.5 * len(penuh) else penuh
+    if len(isi) >= 0.5 * len(penuh):
+        return isi
+    # Sebagian halaman memisahkan paragraf dengan <br> atau <div>, bukan <p>
+    for t in wadah.find_all(["br", "div", "p", "li"]):
+        t.insert_before("\0")
+        t.insert_after("\0")
+    baris = map(rapikan, wadah.get_text(" ", strip=True).split("\0"))
+    # Batas 200: kalau "Baca juga" menyatu dengan isi, jangan sampai isinya ikut terbuang
+    return " ".join(b for b in baris if b and not (len(b) < 200 and _PARAGRAF_BUANG.match(b)))
 
 
 def _tebak_wadah(soup):
@@ -106,13 +124,18 @@ def _metadata(soup, url):
     if not tanggal:
         m = soup.find("meta", property="article:published_time")
         tanggal = dari_iso(m.get("content", "")) if m else None
-    merek = domain_utama(url).split(".")[0]
+    merek = _MEREK.get(domain_utama(url), domain_utama(url).split(".")[0])
     bersih = []
     for p in map(rapikan, penulis):
         if p and p not in bersih and not p.startswith("http") and \
                 not (merek != "kumparan" and re.search(rf"{merek}|cyber media|redaksi", p, re.I)):
             bersih.append(p)
     return ", ".join(bersih), tanggal
+
+
+def _judul(soup):
+    m = soup.find("meta", property="og:title")
+    return re.sub(r"\s+[-|–]\s+tirto(?:\.id)?$", "", rapikan(m.get("content")), flags=re.I) if m else ""
 
 
 def ekstrak(html, url):
@@ -135,15 +158,15 @@ def ekstrak(html, url):
         if w is not None:
             teks, cara = _isi_wadah(w), "tebakan"
     if not teks:
-        return HasilKonten(None, "struktur_berubah", "", penulis, tanggal, "Isi tidak ditemukan di halaman")
-    return HasilKonten(teks, "ok", cara, penulis, tanggal)
+        return HasilKonten(None, "struktur_berubah", "", penulis, tanggal, "Isi tidak ditemukan di halaman", _judul(soup))
+    return HasilKonten(teks, "ok", cara, penulis, tanggal, judul=_judul(soup))
 
 
 def ambil_konten(klien, url):
     if HALAMAN_VIDEO.search(url):
         return HasilKonten(None, "video", pesan="Halaman video/foto, tidak ada teks")
-    # Kompas & Tribun memecah artikel panjang; ?page=all memuat semuanya sekaligus
-    semua = domain_utama(url) in ("kompas.com", "tribunnews.com")
+    # Situs ini memecah artikel panjang; ?page=all memuat semuanya sekaligus
+    semua = domain_utama(url) in ("kompas.com", "tribunnews.com", "jawapos.com")
     r = klien.ambil(url.split("?")[0] + "?page=all" if semua else url)
     if not r.ok:
         return HasilKonten(None, r.status, pesan=r.pesan)

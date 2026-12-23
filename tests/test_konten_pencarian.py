@@ -21,6 +21,11 @@ LD = """<script type="application/ld+json">{"@type":"NewsArticle","datePublished
     ("https://www.suara.com/news/1", f'<div class="article-content">{P}</div>'),
     ("https://www.tribunnews.com/n/1/x", f'<div class="side-article txt-article">{P}</div>'),
     ("https://www.antaranews.com/berita/1/x", f'<div class="wrap__article-detail-content post-content">{P}</div>'),
+    ("https://www.tvonenews.com/berita/1-x", f'<div class="detail-content">{P}</div>'),
+    ("https://mediaindonesia.com/x/1/y", f'<div class="article">{P}</div>'),
+    ("https://tirto.id/x-ie6L", f'<div class="content-text-editor">{P}</div>'),
+    ("https://www.jawapos.com/n/1/x", '<div class="prose max-w-none">' + P.replace("<p>", "<div><p>").replace("</p>", "</p></div>") + "</div>"),
+    ("https://www.jawapos.com/n/1/x", '<div class="prose">' + P.replace("p>", "div>") + "<div>Baca juga: berita lain</div></div>"),
 ])
 def test_selector_tiap_domain(url, html):
     h = ekstrak(f"<html>{LD}<body><p>Menu</p>{html}</body></html>", url)
@@ -44,6 +49,35 @@ def test_kompas_ambil_semua_halaman_dan_video_dilewati(net):
     ambil_konten(Klien(), "https://money.kompas.com/read/1")
     assert net.urls == ["https://money.kompas.com/read/1?page=all"]
     assert ambil_konten(Klien(), "https://video.kompas.com/watch/1/x").status == "video" and len(net.urls) == 1
+
+
+def test_metro_paragraf_br_video_dan_nama_situs_bukan_penulis(net):
+    isi = "<br><br>".join(f"Kalimat isi berita nomor {i} yang cukup panjang untuk dihitung." for i in range(8))
+    net.pasang("metrotvnews.com/read", f"""<meta name="author" content="Metro TV">{LD.replace('[{"name":"Intan P"},{"name":"Budi S"}]', '{"name":"Metrotvnews.com"}')}
+      <div class="news-text">{isi}<br><b>Baca juga:</b> <a href="#">Judul lain</a><br><p>Penutup.</p></div>""")
+    h = ambil_konten(Klien(), "https://www.metrotvnews.com/read/abc-x")
+    assert h.cara == "selector" and h.teks.count("Kalimat") == 8 and h.teks.endswith("Penutup.") and "Judul lain" not in h.teks
+    assert h.penulis == ""
+    assert ambil_konten(Klien(), "https://www.metrotvnews.com/play/abc-x").status == "video" and len(net.urls) == 1
+
+
+@pytest.mark.parametrize("url, nama", [
+    ("https://mediaindonesia.com/x/1/y", "mediaindonesia.com developer"), ("https://www.tvonenews.com/x", "tvOne"),
+    ("https://www.jawapos.com/n/1/x", "Jawa Pos"), ("https://katadata.co.id/x", "Katadata"), ("https://tirto.id/x-ie6L", "Tirto.ID"),
+])
+def test_nama_situs_tidak_dianggap_penulis(url, nama):
+    assert ekstrak(f'<meta name="author" content="{nama}"><div>{P}</div>', url).penulis == ""
+
+
+def test_katadata_tanggal_memakai_spasi():
+    h = ekstrak(f'{LD.replace("25T14", "25 14")}<div class="detail-body">{P}</div>', "https://katadata.co.id/berita/1/x")
+    assert h.tanggal == datetime(2026, 11, 25, 14, 30, 39) and h.penulis == "Intan P, Budi S"
+
+
+def test_jawapos_ambil_semua_halaman(net):
+    net.pasang("jawapos.com", f'<div class="prose">{P}</div>')
+    ambil_konten(Klien(), "https://www.jawapos.com/n/2611250288/x")
+    assert net.urls == ["https://www.jawapos.com/n/2611250288/x?page=all"]
 
 
 def test_tribun_satu_halaman_dan_penulis(net):
@@ -81,7 +115,7 @@ def test_satu_sumber_rusak_tidak_menjatuhkan_yang_lain(monkeypatch):
 
 
 def test_duplikat_link_pelacak_dan_tanggal_kosong(monkeypatch):
-    _pasang_sumber(monkeypatch, U=lambda *a: [_artikel("U", "J", "https://a.id/1?utm_source=x#top"), _artikel("U", "J", "https://a.id/1")])
+    _pasang_sumber(monkeypatch, U=lambda *a: [_artikel("U", "J", "https://a.id/1?utm_source=x&page=all#top"), _artikel("U", "J", "https://a.id/1")])
     a, = cari("x", ["U"], date(2026, 11, 1), date(2026, 11, 2), ambil_konten=False).artikel
     assert a["link"] == "https://a.id/1" and "cek manual" in a["catatan"] and "_toleransi" not in a
 

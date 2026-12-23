@@ -1,4 +1,5 @@
 """Orkestrasi: cari di semua sumber, saring, ambil isi, ringkas, dan laporkan kondisinya."""
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -13,7 +14,7 @@ from .konten import PANJANG_MINIMAL, ambil_konten as _ambil_konten
 from .sumber import SUMBER, StrukturBerubah
 from .teks import cocok_frasa_persis, cocok_semua_kata
 
-PEKERJA_SUMBER, PEKERJA_KONTEN = 12, 12
+PEKERJA_SUMBER, PEKERJA_KONTEN = 20, 12
 UMUR_KONTEN, MAKS_CACHE = 3600, 1500
 _cache_konten, _kunci_cache = {}, threading.Lock()
 
@@ -62,7 +63,8 @@ def rapikan_link(link):
     """Buang fragmen & parameter pelacak supaya artikel yang sama tidak dihitung dua kali."""
     p = urlsplit(link)
     q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
-         if not k.lower().startswith("utm_") and k.lower() not in ("source", "ref", "fbclid", "gclid")]
+         if not k.lower().startswith("utm_") and k.lower() not in ("source", "ref", "fbclid", "gclid")
+         and (k, v) != ("page", "all")]
     return urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), ""))
 
 
@@ -91,9 +93,13 @@ def cari_satu_sumber(nama, tema, halaman, mulai=None, akhir=None):
             utama = next((c for c in buruk if c["status"] == "diblokir"), buruk[-1])
             lap.status = "jaringan" if utama["status"] == "dilewati" else utama["status"]
             lap.pesan = utama["pesan"]
+            if lap.status == "diblokir":
+                lap.pesan = ". ".join(filter(None, [lap.pesan, klien.keterangan, SUMBER[nama].saat_ditolak]))
         else:
             lap.status = "kosong"
             lap.pesan = "Situs menjawab normal, tidak ada artikel yang cocok"
+    elif klien.keterangan and not lap.pesan:
+        lap.pesan = ". ".join(filter(None, [klien.keterangan, SUMBER[nama].saat_ditolak]))
     elif buruk and not lap.pesan:
         lap.pesan = f"{len(buruk)} dari {lap.request} permintaan gagal, hasil mungkin tidak lengkap"
     return artikel, lap
@@ -146,6 +152,8 @@ def _isi_semua(artikel, laporan, kabari):
                 a["catatan"] = f"Isi artikel tidak terambil ({type(e).__name__})"
                 continue
             a["penulis"] = h.penulis or a["penulis"]
+            if h.judul and a.pop("_judul_sementara", False):
+                a["judul"] = h.judul
             if h.tanggal and (a["tanggal"] is None or a["_toleransi"]):
                 a["tanggal"], a["_toleransi"] = h.tanggal, timedelta(0)
             if h.teks:
@@ -199,8 +207,15 @@ def cari(tema, sumber_dipilih, tanggal_mulai=None, tanggal_akhir=None, max_halam
 
     for a in hasil:
         a["sentimen"], a["sentimen_skor"] = analisis_sentimen(a["konten"] or a["ringkasan_redaksi"] or a["judul"])
+        catatan = [a.get("catatan")]
         if a["tanggal"] is None:
-            a["catatan"] = "; ".join(filter(None, ["Tanggal tidak terbaca, cek manual", a.get("catatan")]))
+            catatan.insert(0, "Tanggal tidak terbaca, cek manual")
+        elif not (a["tanggal"].hour or a["tanggal"].minute or re.search(r"\d[:.]\d\d", a["tanggal_teks"] or "")):
+            catatan.append("Jam terbit tidak tersedia, 00:00 hanya pengisi")
+        if a.pop("_judul_sementara", False):
+            catatan.append("Judul disusun dari link, bukan judul asli")
+        if any(catatan):
+            a["catatan"] = "; ".join(filter(None, catatan))
         a.pop("_toleransi", None)
         lap = laporan.get(a["sumber_grup"])
         if lap:
