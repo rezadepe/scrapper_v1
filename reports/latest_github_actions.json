@@ -1,11 +1,11 @@
 {
  "meta": {
   "label": "github-actions",
-  "waktu_wib": "2026-12-23 22:17",
+  "waktu_wib": "2026-12-24 09:55",
   "tema": "indonesia",
   "tanggal": [
-   "2026-12-21",
-   "2026-12-23"
+   "2026-12-22",
+   "2026-12-24"
   ],
   "commit": "bc022db",
   "python": "3.11.18"
@@ -16,7 +16,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 0.4,
+   "durasi_s": 0.5,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -26,16 +26,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
+     "teks": "2026/12/24 07:00:18",
+     "parse": "2026-12-24 07:00:18"
+    },
+    {
      "teks": "2026/12/23 18:50:30",
      "parse": "2026-12-23 18:50:30"
     },
     {
-     "teks": "2026/12/23 20:04:07",
-     "parse": "2026-12-23 20:04:07"
-    },
-    {
-     "teks": "2026/12/23 16:10:00",
-     "parse": "2026-12-23 16:10:00"
+     "teks": "2026/12/24 08:00:00",
+     "parse": "2026-12-24 08:00:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -50,7 +50,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 1.0,
+   "durasi_s": 0.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -60,16 +60,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
+     "teks": "2026/12/24 08:40:22",
+     "parse": "2026-12-24 08:40:22"
+    },
+    {
+     "teks": "2026/12/22 18:21:42",
+     "parse": "2026-12-22 18:21:42"
+    },
+    {
      "teks": "2026/12/23 20:29:30",
      "parse": "2026-12-23 20:29:30"
-    },
-    {
-     "teks": "2026/12/23 18:21:24",
-     "parse": "2026-12-23 18:21:24"
-    },
-    {
-     "teks": "2026/12/23 19:00:42",
-     "parse": "2026-12-23 19:00:42"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -81,37 +81,46 @@
   },
   {
    "sumber": "Detik",
-   "status": "ok",
+   "status": "menurun",
    "pesan": "",
    "jumlah_artikel": 12,
-   "durasi_s": 8.9,
+   "durasi_s": 1.3,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
-   "alasan": [],
+   "alasan": [
+    "Isi artikel berhasil hanya 66.7%"
+   ],
    "pct_tanggal_terbaca": 100.0,
    "pct_dalam_rentang": 100.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "Rabu, 23 Des 2026 22:15 WIB",
-     "parse": "2026-12-23 22:15:43"
+     "teks": "Kamis, 24 Des 2026 09:31 WIB",
+     "parse": "2026-12-24 09:31:41"
     },
     {
-     "teks": "Rabu, 23 Des 2026 22:15 WIB",
-     "parse": "2026-12-23 22:15:37"
+     "teks": "Kamis, 24 Des 2026 09:30 WIB",
+     "parse": "2026-12-24 09:30:28"
     },
     {
-     "teks": "Rabu, 23 Des 2026 22:14 WIB",
-     "parse": "2026-12-23 22:14:39"
+     "teks": "Kamis, 24 Des 2026 09:30 WIB",
+     "parse": "2026-12-24 09:30:07"
     }
    ],
-   "pct_konten_berhasil": 100.0,
+   "pct_konten_berhasil": 66.7,
    "cara_isi": {
-    "selector": 3
+    "selector": 2
    },
-   "penulis_terbaca": 3,
-   "contoh_gagal": []
+   "penulis_terbaca": 1,
+   "contoh_gagal": [
+    {
+     "link": "https://travel.detik.com/travel-news/d-8811752/catatan-kelam-wisata-alam-2026-gunung-terbakar-ratusan-pendaki-nyaris-celaka",
+     "status": "jaringan",
+     "pesan": "ReadTimeout",
+     "sidik": null
+    }
+   ]
   },
   {
    "sumber": "Kompas",
@@ -128,16 +137,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "23 Desember 2026",
-     "parse": "2026-12-23 22:15:58"
+     "teks": "24 Desember 2026",
+     "parse": "2026-12-24 09:54:19"
     },
     {
-     "teks": "23 Desember 2026",
-     "parse": "2026-12-23 22:05:09"
+     "teks": "24 Desember 2026",
+     "parse": "2026-12-24 09:53:08"
     },
     {
-     "teks": "23 Desember 2026",
-     "parse": "2026-12-23 22:02:11"
+     "teks": "24 Desember 2026",
+     "parse": "2026-12-24 09:50:17"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -151,8 +160,8 @@
    "sumber": "Republika",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 23,
-   "durasi_s": 0.8,
+   "jumlah_artikel": 21,
+   "durasi_s": 0.7,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -162,16 +171,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "21 menit yang lalu",
-     "parse": "2026-12-23 21:56:43.827858"
+     "teks": "2 jam yang lalu",
+     "parse": "2026-12-24 07:55:36.393246"
     },
     {
-     "teks": "3 jam yang lalu",
-     "parse": "2026-12-23 19:17:43.828028"
+     "teks": "11 jam yang lalu",
+     "parse": "2026-12-23 22:55:36.393405"
     },
     {
-     "teks": "8 jam yang lalu",
-     "parse": "2026-12-23 14:17:43.828101"
+     "teks": "12 jam yang lalu",
+     "parse": "2026-12-23 21:55:36.393493"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -186,13 +195,13 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 21,
-   "durasi_s": 0.5,
+   "durasi_s": 0.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 42.9,
+   "pct_dalam_rentang": 23.8,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
@@ -219,27 +228,27 @@
    "sumber": "Kumparan",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 110,
-   "durasi_s": 5.8,
+   "jumlah_artikel": 111,
+   "durasi_s": 6.1,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 25.5,
+   "pct_dalam_rentang": 23.4,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-23T21:07:07.594664+07:00",
-     "parse": "2026-12-23 21:07:07"
+     "teks": "2026-12-24T08:56:15.56044+07:00",
+     "parse": "2026-12-24 08:56:15"
     },
     {
-     "teks": "2026-12-23T21:05:18.521003+07:00",
-     "parse": "2026-12-23 21:05:18"
+     "teks": "2026-12-24T08:56:08.238634+07:00",
+     "parse": "2026-12-24 08:56:08"
     },
     {
-     "teks": "2026-12-23T20:26:42.773847+07:00",
-     "parse": "2026-12-23 20:26:42"
+     "teks": "2026-12-24T08:51:11.941027+07:00",
+     "parse": "2026-12-24 08:51:11"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -269,8 +278,8 @@
    "sumber": "The Conversation",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 5,
-   "durasi_s": 0.5,
+   "jumlah_artikel": 3,
+   "durasi_s": 0.6,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -280,16 +289,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "Diterbitkan: Desember 21, 2026",
-     "parse": "2026-12-21 13:07:14"
-    },
-    {
-     "teks": "Diterbitkan: Desember 21, 2026",
-     "parse": "2026-12-21 09:03:54"
+     "teks": "Diterbitkan: Desember 23, 2026",
+     "parse": "2026-12-23 13:00:16"
     },
     {
      "teks": "Diterbitkan: Desember 22, 2026",
      "parse": "2026-12-22 13:04:12"
+    },
+    {
+     "teks": "Diterbitkan: Desember 22, 2026",
+     "parse": "2026-12-22 08:59:52"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -314,16 +323,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "3 menit lalu",
-     "parse": "2026-12-23 22:15:04.490981"
+     "teks": "1 menit lalu",
+     "parse": "2026-12-24 09:55:01.005651"
     },
     {
-     "teks": "6 menit lalu",
-     "parse": "2026-12-23 22:12:04.491079"
+     "teks": "14 menit lalu",
+     "parse": "2026-12-24 09:42:01.005771"
     },
     {
-     "teks": "12 menit lalu",
-     "parse": "2026-12-23 22:06:04.491146"
+     "teks": "18 menit lalu",
+     "parse": "2026-12-24 09:38:01.005875"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -338,7 +347,7 @@
    "status": "diblokir",
    "pesan": "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
    "jumlah_artikel": 0,
-   "durasi_s": 0.6,
+   "durasi_s": 0.9,
    "request_total": 14,
    "request_gagal": 14,
    "log": [
@@ -354,14 +363,14 @@
    "sumber": "Suara.com",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 340,
-   "durasi_s": 5.6,
+   "jumlah_artikel": 331,
+   "durasi_s": 4.7,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 16.2,
+   "pct_dalam_rentang": 12.7,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
@@ -389,7 +398,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 20,
-   "durasi_s": 0.6,
+   "durasi_s": 1.2,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -399,16 +408,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-23 19:59:03",
-     "parse": "2026-12-23 19:59:03"
+     "teks": "2026-12-24 09:20:50",
+     "parse": "2026-12-24 09:20:50"
     },
     {
-     "teks": "2026-12-23 17:38:33",
-     "parse": "2026-12-23 17:38:33"
+     "teks": "2026-12-24 07:35:12",
+     "parse": "2026-12-24 07:35:12"
     },
     {
-     "teks": "2026-12-23 16:41:31",
-     "parse": "2026-12-23 16:41:31"
+     "teks": "2026-12-24 06:10:35",
+     "parse": "2026-12-24 06:10:35"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -422,27 +431,27 @@
    "sumber": "TVOne",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 100,
-   "durasi_s": 0.2,
+   "jumlah_artikel": 94,
+   "durasi_s": 0.4,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 64.0,
+   "pct_dalam_rentang": 53.2,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-23T21:00:20+07:00",
-     "parse": "2026-12-23 21:00:20"
+     "teks": "2026-12-24T09:04:23+07:00",
+     "parse": "2026-12-24 09:04:23"
     },
     {
-     "teks": "2026-12-23T19:18:30+07:00",
-     "parse": "2026-12-23 19:18:30"
+     "teks": "2026-12-24T07:48:23+07:00",
+     "parse": "2026-12-24 07:48:23"
     },
     {
-     "teks": "2026-12-23T19:08:24+07:00",
-     "parse": "2026-12-23 19:08:24"
+     "teks": "2026-12-24T07:00:06+07:00",
+     "parse": "2026-12-24 07:00:06"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -456,27 +465,27 @@
    "sumber": "Metro TV",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 108,
-   "durasi_s": 3.1,
+   "jumlah_artikel": 102,
+   "durasi_s": 11.3,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 100.0,
+   "pct_dalam_rentang": 89.2,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-23T21:15:13+07:00",
-     "parse": "2026-12-23 21:15:13"
+     "teks": "2026-12-24T09:36:04+07:00",
+     "parse": "2026-12-24 09:36:04"
     },
     {
-     "teks": "2026-12-23T20:22:12+07:00",
-     "parse": "2026-12-23 20:22:12"
+     "teks": "2026-12-24T07:02:53+07:00",
+     "parse": "2026-12-24 07:02:53"
     },
     {
-     "teks": "2026-12-23T20:13:20+07:00",
-     "parse": "2026-12-23 20:13:20"
+     "teks": "2026-12-24T05:29:30+07:00",
+     "parse": "2026-12-24 05:29:30"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -490,8 +499,8 @@
    "sumber": "Media Indonesia",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 29,
-   "durasi_s": 3.0,
+   "jumlah_artikel": 27,
+   "durasi_s": 4.2,
    "request_total": 5,
    "request_gagal": 0,
    "log": [],
@@ -531,9 +540,13 @@
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 20.6,
+   "pct_dalam_rentang": 16.2,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
+    {
+     "teks": "2026-12-23T22:22:00+07:00",
+     "parse": "2026-12-23 22:22:00"
+    },
     {
      "teks": "2026-12-22T20:14:00+07:00",
      "parse": "2026-12-22 20:14:00"
@@ -541,10 +554,6 @@
     {
      "teks": "2026-12-22T16:39:00+07:00",
      "parse": "2026-12-22 16:39:00"
-    },
-    {
-     "teks": "2026-12-22T13:24:00+07:00",
-     "parse": "2026-12-22 13:24:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -574,13 +583,13 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 6,
-   "durasi_s": 0.3,
+   "durasi_s": 0.4,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 100.0,
+   "pct_dalam_rentang": 83.3,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
