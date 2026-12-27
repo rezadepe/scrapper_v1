@@ -1,0 +1,2 @@
+- Detik: jaringan (ReadTimeout)
+- Tribunnews: diblokir (HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README))
