@@ -1,1 +1,0 @@
-- Antara: menurun (Jam terbit beda: daftar 2026-12-28 07:22:22.266106, halaman artikel 2026-12-28 02:13:01; Jam terbit beda: daftar 2026-12-28 05:22:22.266457, halaman artikel 2026-12-28 00:38:21; Jam terbit beda: daftar 2026-12-28 05:22:22.266571, halaman artikel 2026-12-28 00:33:49)
