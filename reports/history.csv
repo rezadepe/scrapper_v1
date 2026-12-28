@@ -391,3 +391,22 @@ waktu_wib,label,sumber,status,jumlah_artikel,pct_tanggal_terbaca,pct_dalam_renta
 2026-12-27 08:52,github-actions,Katadata,ok,65,100.0,1.5,0.0,100.0,3.8,8,0,0,
 2026-12-27 08:52,github-actions,Bisnis.com,diblokir,0,,,,,0.1,1,1,1,HTTP 403 (ditolak situs)
 2026-12-27 08:52,github-actions,Tirto,kosong_mencurigakan,0,,,,,0.4,1,0,0,"Situs menjawab normal, tidak ada artikel yang cocok"
+2026-12-28 09:21,github-actions,CNBC Indonesia,ok,10,100.0,100.0,0.0,100.0,0.5,1,0,0,
+2026-12-28 09:21,github-actions,CNN Indonesia,ok,10,100.0,100.0,0.0,100.0,0.5,1,0,0,
+2026-12-28 09:21,github-actions,Detik,ok,12,100.0,100.0,0.0,100.0,9.4,1,0,0,
+2026-12-28 09:21,github-actions,Kompas,ok,20,100.0,100.0,0.0,100.0,1.4,1,0,0,
+2026-12-28 09:21,github-actions,Republika,ok,2,100.0,100.0,0.0,100.0,0.5,1,0,0,
+2026-12-28 09:21,github-actions,Liputan6,ok,21,100.0,9.5,0.0,100.0,1.1,1,0,0,
+2026-12-28 09:21,github-actions,Kumparan,ok,106,100.0,15.1,0.0,100.0,5.4,10,0,0,
+2026-12-28 09:21,github-actions,Tempo.co,diblokir,0,,,,,1.0,2,2,1,"HTTP 403 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)"
+2026-12-28 09:21,github-actions,The Conversation,ok,1,100.0,100.0,0.0,100.0,0.4,1,0,0,
+2026-12-28 09:21,github-actions,Antara,menurun,15,100.0,100.0,0.0,100.0,0.8,1,0,0,"Jam terbit beda: daftar 2026-12-28 07:22:22.266106, halaman artikel 2026-12-28 02:13:01; Jam terbit beda: daftar 2026-12-28 05:22:22.266457, halaman artikel 2026-12-28 00:38:21; Jam terbit beda: daftar 2026-12-28 05:22:22.266571, halaman artikel 2026-12-28 00:33:49"
+2026-12-28 09:21,github-actions,Tribunnews,diblokir,0,,,,,0.8,14,14,1,"HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)"
+2026-12-28 09:21,github-actions,Suara.com,ok,346,100.0,11.0,0.0,100.0,4.4,10,0,0,
+2026-12-28 09:21,github-actions,Jawa Pos,ok,20,100.0,70.0,0.0,100.0,0.8,1,0,0,
+2026-12-28 09:21,github-actions,TVOne,ok,93,100.0,29.0,0.0,100.0,0.4,1,0,0,
+2026-12-28 09:21,github-actions,Metro TV,ok,113,100.0,45.1,0.0,100.0,3.4,1,0,0,
+2026-12-28 09:21,github-actions,Media Indonesia,ok,3,100.0,100.0,0.0,100.0,2.5,5,0,0,
+2026-12-28 09:21,github-actions,Katadata,ok,62,100.0,1.6,0.0,100.0,3.9,8,0,0,
+2026-12-28 09:21,github-actions,Bisnis.com,diblokir,0,,,,,0.1,1,1,1,HTTP 403 (ditolak situs)
+2026-12-28 09:21,github-actions,Tirto,ok,2,100.0,100.0,0.0,100.0,0.3,1,0,0,
