@@ -1,11 +1,11 @@
 {
  "meta": {
   "label": "github-actions",
-  "waktu_wib": "2026-12-29 11:23",
+  "waktu_wib": "2026-12-30 09:57",
   "tema": "indonesia",
   "tanggal": [
-   "2026-12-27",
-   "2026-12-29"
+   "2026-12-28",
+   "2026-12-30"
   ],
   "commit": "bc022db",
   "python": "3.11.18"
@@ -16,7 +16,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 1.1,
+   "durasi_s": 0.4,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -26,16 +26,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026/12/29 11:14:53",
-     "parse": "2026-12-29 11:14:53"
+     "teks": "2026/12/30 08:00:00",
+     "parse": "2026-12-30 08:00:00"
     },
     {
-     "teks": "2026/12/28 09:50:00",
-     "parse": "2026-12-28 09:50:00"
+     "teks": "2026/12/29 21:00:00",
+     "parse": "2026-12-29 21:00:00"
     },
     {
-     "teks": "2026/12/27 22:25:00",
-     "parse": "2026-12-27 22:25:00"
+     "teks": "2026/12/29 20:40:40",
+     "parse": "2026-12-29 20:40:40"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -50,7 +50,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 0.4,
+   "durasi_s": 0.6,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -60,16 +60,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026/12/29 07:50:06",
-     "parse": "2026-12-29 07:50:06"
+     "teks": "2026/12/30 09:10:54",
+     "parse": "2026-12-30 09:10:54"
     },
     {
-     "teks": "2026/12/28 09:02:40",
-     "parse": "2026-12-28 09:02:40"
+     "teks": "2026/12/30 06:35:30",
+     "parse": "2026-12-30 06:35:30"
     },
     {
-     "teks": "2026/12/28 19:59:41",
-     "parse": "2026-12-28 19:59:41"
+     "teks": "2026/12/30 00:30:02",
+     "parse": "2026-12-30 00:30:02"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -81,78 +81,69 @@
   },
   {
    "sumber": "Detik",
-   "status": "ok",
+   "status": "menurun",
    "pesan": "",
-   "jumlah_artikel": 11,
-   "durasi_s": 1.2,
+   "jumlah_artikel": 12,
+   "durasi_s": 1.4,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
-   "alasan": [],
+   "alasan": [
+    "Isi artikel berhasil hanya 66.7%"
+   ],
    "pct_tanggal_terbaca": 100.0,
    "pct_dalam_rentang": 100.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "Selasa, 29 Des 2026 11:15 WIB",
-     "parse": "2026-12-29 11:15:54"
+     "teks": "Rabu, 30 Des 2026 09:56 WIB",
+     "parse": "2026-12-30 09:56:42"
     },
     {
-     "teks": "Selasa, 29 Des 2026 11:02 WIB",
-     "parse": "2026-12-29 11:02:54"
+     "teks": "Rabu, 30 Des 2026 09:45 WIB",
+     "parse": "2026-12-30 09:45:50"
     },
     {
-     "teks": "Selasa, 29 Des 2026 11:00 WIB",
-     "parse": "2026-12-29 11:00:44"
+     "teks": "Rabu, 30 Des 2026 09:30 WIB",
+     "parse": "2026-12-30 09:30:00"
     }
    ],
-   "pct_konten_berhasil": 100.0,
+   "pct_konten_berhasil": 66.7,
    "cara_isi": {
-    "selector": 3
+    "selector": 2
    },
-   "penulis_terbaca": 3,
-   "contoh_gagal": []
+   "penulis_terbaca": 1,
+   "contoh_gagal": [
+    {
+     "link": "https://www.detik.com/bali/bisnis/d-8819465/rupiah-melemah-dolar-as-dekati-rp-18-500",
+     "status": "jaringan",
+     "pesan": "ReadTimeout",
+     "sidik": null
+    }
+   ]
   },
   {
    "sumber": "Kompas",
-   "status": "ok",
-   "pesan": "",
-   "jumlah_artikel": 20,
-   "durasi_s": 1.9,
-   "request_total": 1,
-   "request_gagal": 0,
-   "log": [],
-   "alasan": [],
-   "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 100.0,
-   "pct_tanggal_masa_depan": 0.0,
-   "contoh_tanggal": [
-    {
-     "teks": "29 Desember 2026",
-     "parse": "2026-12-29 11:23:14"
-    },
-    {
-     "teks": "29 Desember 2026",
-     "parse": "2026-12-29 11:15:00"
-    },
-    {
-     "teks": "29 Desember 2026",
-     "parse": "2026-12-29 11:07:02"
-    }
+   "status": "diblokir",
+   "pesan": "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
+   "jumlah_artikel": 0,
+   "durasi_s": 2.0,
+   "request_total": 3,
+   "request_gagal": 2,
+   "log": [
+    "⚠️ HTTP 202 (ditolak situs): search.kompas.com/search?q=indonesia&sort=latest&site_id=all&start_date=2026-12-28&end_dat",
+    "⚠️ HTTP 202 (ditolak situs): www.kompas.com/sitemap.xml"
    ],
-   "pct_konten_berhasil": 100.0,
-   "cara_isi": {
-    "selector": 3
-   },
-   "penulis_terbaca": 3,
-   "contoh_gagal": []
+   "alasan": [
+    "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)"
+   ]
   },
   {
    "sumber": "Republika",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 6,
-   "durasi_s": 0.3,
+   "jumlah_artikel": 9,
+   "durasi_s": 0.6,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -162,16 +153,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "16 jam yang lalu",
-     "parse": "2026-12-28 19:23:39.827047"
+     "teks": "18 jam yang lalu",
+     "parse": "2026-12-29 15:58:44.202098"
+    },
+    {
+     "teks": "18 jam yang lalu",
+     "parse": "2026-12-29 15:58:44.202241"
     },
     {
      "teks": "21 jam yang lalu",
-     "parse": "2026-12-28 14:23:39.827199"
-    },
-    {
-     "teks": "23 jam yang lalu",
-     "parse": "2026-12-28 12:23:39.827290"
+     "parse": "2026-12-29 12:58:44.202314"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -186,26 +177,26 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 21,
-   "durasi_s": 1.0,
+   "durasi_s": 0.8,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 9.5,
+   "pct_dalam_rentang": 47.6,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "29 Des 2026 10:07",
-     "parse": "2026-12-29 10:07:11"
+     "teks": "29 Des 2026 20:30",
+     "parse": "2026-12-29 20:30:48"
     },
     {
-     "teks": "28 Des 2026 20:30",
-     "parse": "2026-12-28 20:30:49"
+     "teks": "29 Des 2026 20:05",
+     "parse": "2026-12-29 20:05:12"
     },
     {
-     "teks": "26 Des 2026 18:47",
-     "parse": "2026-12-26 18:47:09"
+     "teks": "29 Des 2026 19:09",
+     "parse": "2026-12-29 19:09:56"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -217,52 +208,37 @@
   },
   {
    "sumber": "Kumparan",
-   "status": "menurun",
+   "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 120,
-   "durasi_s": 5.6,
+   "jumlah_artikel": 107,
+   "durasi_s": 6.0,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
-   "alasan": [
-    "Isi artikel berhasil hanya 66.7%"
-   ],
+   "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 28.3,
+   "pct_dalam_rentang": 21.5,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-29T11:10:40.195472+07:00",
-     "parse": "2026-12-29 11:10:40"
+     "teks": "2026-12-30T06:00:04.303936+07:00",
+     "parse": "2026-12-30 06:00:04"
     },
     {
-     "teks": "2026-12-29T10:52:37.47571+07:00",
-     "parse": "2026-12-29 10:52:37"
+     "teks": "2026-12-30T02:00:05.294988+07:00",
+     "parse": "2026-12-30 02:00:05"
     },
     {
-     "teks": "2026-12-29T10:48:50.832688+07:00",
-     "parse": "2026-12-29 10:48:50"
+     "teks": "2026-12-29T23:00:02.808704+07:00",
+     "parse": "2026-12-29 23:00:02"
     }
    ],
-   "pct_konten_berhasil": 66.7,
+   "pct_konten_berhasil": 100.0,
    "cara_isi": {
-    "selector": 2
+    "selector": 3
    },
-   "penulis_terbaca": 2,
-   "contoh_gagal": [
-    {
-     "link": "https://kumparan.com/indriani-novia/pusat-perbelanjaan-ruang-publik-dan-bahasa-indonesia-yang-tersisih-28ncqMiUbw0",
-     "status": "struktur_berubah",
-     "pesan": "Isi tidak ditemukan di halaman",
-     "sidik": {
-      "url_akhir": "https://kumparan.com/indriani-novia/pusat-perbelanjaan-ruang-publik-dan-bahasa-indonesia-yang-tersisih-28ncqMiUbw0",
-      "panjang": 90221,
-      "judul": "Pusat Perbelanjaan, Ruang Publik, dan Bahasa Indonesia yang Tersisih | kumparan.com",
-      "wadah_paragraf": [],
-      "tag_article": []
-     }
-    }
-   ]
+   "penulis_terbaca": 3,
+   "contoh_gagal": []
   },
   {
    "sumber": "Tempo.co",
@@ -284,8 +260,8 @@
    "sumber": "The Conversation",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 2,
-   "durasi_s": 0.3,
+   "jumlah_artikel": 1,
+   "durasi_s": 0.6,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -297,44 +273,44 @@
     {
      "teks": "Diterbitkan: Desember 28, 2026",
      "parse": "2026-12-28 09:20:34"
-    },
-    {
-     "teks": "Diterbitkan: Desember 27, 2026",
-     "parse": "2026-12-27 16:18:17"
     }
    ],
    "pct_konten_berhasil": 100.0,
    "cara_isi": {
-    "selector": 2
+    "selector": 1
    },
-   "penulis_terbaca": 2,
+   "penulis_terbaca": 1,
    "contoh_gagal": []
   },
   {
    "sumber": "Antara",
-   "status": "ok",
+   "status": "menurun",
    "pesan": "",
    "jumlah_artikel": 15,
-   "durasi_s": 1.0,
+   "durasi_s": 0.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
-   "alasan": [],
+   "alasan": [
+    "Jam terbit beda: daftar 2026-12-30 06:59:03.863512, halaman artikel 2026-12-30 01:43:32",
+    "Jam terbit beda: daftar 2026-12-30 05:59:03.863589, halaman artikel 2026-12-30 01:00:55",
+    "Jam terbit beda: daftar 2026-12-30 04:59:03.863732, halaman artikel 2026-12-30 00:07:18"
+   ],
    "pct_tanggal_terbaca": 100.0,
    "pct_dalam_rentang": 100.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "18 menit lalu",
-     "parse": "2026-12-29 11:06:01.993765"
+     "teks": "2 jam lalu",
+     "parse": "2026-12-30 07:59:03.863327"
     },
     {
-     "teks": "20 menit lalu",
-     "parse": "2026-12-29 11:04:01.993888"
+     "teks": "3 jam lalu",
+     "parse": "2026-12-30 06:59:03.863439"
     },
     {
-     "teks": "27 menit lalu",
-     "parse": "2026-12-29 10:57:01.993975"
+     "teks": "3 jam lalu",
+     "parse": "2026-12-30 06:59:03.863512"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -346,63 +322,46 @@
   },
   {
    "sumber": "Tribunnews",
-   "status": "ok",
-   "pesan": "",
-   "jumlah_artikel": 64,
-   "durasi_s": 7.7,
+   "status": "diblokir",
+   "pesan": "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
+   "jumlah_artikel": 0,
+   "durasi_s": 0.9,
    "request_total": 14,
-   "request_gagal": 0,
-   "log": [],
-   "alasan": [],
-   "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 84.4,
-   "pct_tanggal_masa_depan": 0.0,
-   "contoh_tanggal": [
-    {
-     "teks": "2026-12-29T09:51:27+07:00",
-     "parse": "2026-12-29 09:51:27"
-    },
-    {
-     "teks": "2026-12-29T08:36:37+07:00",
-     "parse": "2026-12-29 08:36:37"
-    },
-    {
-     "teks": "2026-12-28T17:26:21+07:00",
-     "parse": "2026-12-28 17:26:21"
-    }
+   "request_gagal": 14,
+   "log": [
+    "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/nasional/sitemap-news.xml",
+    "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/regional/sitemap-news.xml",
+    "⚠️ HTTP 202 (ditolak situs): www.tribunnews.com/internasional/sitemap-news.xml"
    ],
-   "pct_konten_berhasil": 100.0,
-   "cara_isi": {
-    "selector": 3
-   },
-   "penulis_terbaca": 3,
-   "contoh_gagal": []
+   "alasan": [
+    "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)"
+   ]
   },
   {
    "sumber": "Suara.com",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 454,
-   "durasi_s": 4.4,
+   "jumlah_artikel": 397,
+   "durasi_s": 4.6,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 15.2,
+   "pct_dalam_rentang": 12.6,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-29T10:03:24+07:00",
-     "parse": "2026-12-29 10:03:24"
+     "teks": "2026-12-30T09:16:22+07:00",
+     "parse": "2026-12-30 09:16:22"
     },
     {
-     "teks": "2026-12-29T09:59:44+07:00",
-     "parse": "2026-12-29 09:59:44"
+     "teks": "2026-12-29T21:35:56+07:00",
+     "parse": "2026-12-29 21:35:56"
     },
     {
-     "teks": "2026-12-28T18:11:39+07:00",
-     "parse": "2026-12-28 18:11:39"
+     "teks": "2026-12-29T15:48:45+07:00",
+     "parse": "2026-12-29 15:48:45"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -417,26 +376,26 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 20,
-   "durasi_s": 1.0,
+   "durasi_s": 0.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 50.0,
+   "pct_dalam_rentang": 55.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-28 17:48:03",
-     "parse": "2026-12-28 17:48:03"
+     "teks": "2026-12-30 06:31:26",
+     "parse": "2026-12-30 06:31:26"
     },
     {
-     "teks": "2026-12-28 16:30:54",
-     "parse": "2026-12-28 16:30:54"
+     "teks": "2026-12-30 04:43:41",
+     "parse": "2026-12-30 04:43:41"
     },
     {
-     "teks": "2026-12-28 11:02:00",
-     "parse": "2026-12-28 11:02:00"
+     "teks": "2026-12-29 19:06:46",
+     "parse": "2026-12-29 19:06:46"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -450,27 +409,27 @@
    "sumber": "TVOne",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 96,
-   "durasi_s": 0.1,
+   "jumlah_artikel": 98,
+   "durasi_s": 0.5,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 32.3,
+   "pct_dalam_rentang": 38.8,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-29T11:20:41+07:00",
-     "parse": "2026-12-29 11:20:41"
+     "teks": "2026-12-30T09:15:21+07:00",
+     "parse": "2026-12-30 09:15:21"
     },
     {
-     "teks": "2026-12-29T11:02:50+07:00",
-     "parse": "2026-12-29 11:02:50"
+     "teks": "2026-12-30T08:17:58+07:00",
+     "parse": "2026-12-30 08:17:58"
     },
     {
-     "teks": "2026-12-29T10:30:00+07:00",
-     "parse": "2026-12-29 10:30:00"
+     "teks": "2026-12-30T07:39:36+07:00",
+     "parse": "2026-12-30 07:39:36"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -485,26 +444,26 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 117,
-   "durasi_s": 10.1,
+   "durasi_s": 18.2,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 66.7,
+   "pct_dalam_rentang": 71.8,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-29T10:46:10+07:00",
-     "parse": "2026-12-29 10:46:10"
+     "teks": "2026-12-30T09:45:07+07:00",
+     "parse": "2026-12-30 09:45:07"
     },
     {
-     "teks": "2026-12-29T10:26:51+07:00",
-     "parse": "2026-12-29 10:26:51"
+     "teks": "2026-12-30T09:30:51+07:00",
+     "parse": "2026-12-30 09:30:51"
     },
     {
-     "teks": "2026-12-29T09:42:16+07:00",
-     "parse": "2026-12-29 09:42:16"
+     "teks": "2026-12-30T07:26:25+07:00",
+     "parse": "2026-12-30 07:26:25"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -518,8 +477,8 @@
    "sumber": "Media Indonesia",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 8,
-   "durasi_s": 2.9,
+   "jumlah_artikel": 13,
+   "durasi_s": 3.1,
    "request_total": 5,
    "request_gagal": 0,
    "log": [],
@@ -529,39 +488,43 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-29T06:47:00+07:00",
-     "parse": "2026-12-29 06:47:00"
+     "teks": "2026-12-29T23:22:00+07:00",
+     "parse": "2026-12-29 23:22:00"
     },
     {
-     "teks": "2026-12-28T20:45:00+07:00",
-     "parse": "2026-12-28 20:45:00"
+     "teks": "2026-12-29T21:47:00+07:00",
+     "parse": "2026-12-29 21:47:00"
     },
     {
-     "teks": "2026-12-28T20:30:00+07:00",
-     "parse": "2026-12-28 20:30:00"
+     "teks": "2026-12-29T18:10:00+07:00",
+     "parse": "2026-12-29 18:10:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
    "cara_isi": {
     "selector": 3
    },
-   "penulis_terbaca": 2,
+   "penulis_terbaca": 1,
    "contoh_gagal": []
   },
   {
    "sumber": "Katadata",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 65,
-   "durasi_s": 3.6,
+   "jumlah_artikel": 62,
+   "durasi_s": 3.9,
    "request_total": 8,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 9.2,
+   "pct_dalam_rentang": 14.5,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
+    {
+     "teks": "2026-12-29T12:11:00+07:00",
+     "parse": "2026-12-29 12:11:00"
+    },
     {
      "teks": "2026-12-29T10:11:00+07:00",
      "parse": "2026-12-29 10:11:00"
@@ -569,10 +532,6 @@
     {
      "teks": "2026-12-28T17:26:00+07:00",
      "parse": "2026-12-28 17:26:00"
-    },
-    {
-     "teks": "2026-12-24T14:27:00+07:00",
-     "parse": "2026-12-24 14:27:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -602,13 +561,13 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 4,
-   "durasi_s": 0.3,
+   "durasi_s": 0.5,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 100.0,
+   "pct_dalam_rentang": 50.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
