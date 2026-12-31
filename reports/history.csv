@@ -467,3 +467,22 @@ waktu_wib,label,sumber,status,jumlah_artikel,pct_tanggal_terbaca,pct_dalam_renta
 2026-12-30 09:57,github-actions,Katadata,ok,62,100.0,14.5,0.0,100.0,3.9,8,0,0,
 2026-12-30 09:57,github-actions,Bisnis.com,diblokir,0,,,,,0.1,1,1,1,HTTP 403 (ditolak situs)
 2026-12-30 09:57,github-actions,Tirto,ok,4,100.0,50.0,0.0,100.0,0.5,1,0,0,
+2026-12-31 10:00,github-actions,CNBC Indonesia,ok,10,100.0,100.0,0.0,100.0,0.4,1,0,0,
+2026-12-31 10:00,github-actions,CNN Indonesia,ok,10,100.0,100.0,0.0,100.0,0.4,1,0,0,
+2026-12-31 10:00,github-actions,Detik,ok,12,100.0,100.0,0.0,100.0,1.1,1,0,0,
+2026-12-31 10:00,github-actions,Kompas,ok,20,100.0,100.0,0.0,100.0,1.5,1,0,0,
+2026-12-31 10:00,github-actions,Republika,ok,8,100.0,100.0,0.0,100.0,0.5,1,0,0,
+2026-12-31 10:00,github-actions,Liputan6,ok,21,100.0,57.1,0.0,100.0,0.5,1,0,0,
+2026-12-31 10:00,github-actions,Kumparan,ok,101,100.0,16.8,0.0,100.0,5.0,10,0,0,
+2026-12-31 10:00,github-actions,Tempo.co,diblokir,0,,,,,1.0,2,2,1,"HTTP 403 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)"
+2026-12-31 10:00,github-actions,The Conversation,ok,2,100.0,100.0,0.0,100.0,0.5,1,0,0,
+2026-12-31 10:00,github-actions,Antara,ok,15,100.0,100.0,0.0,100.0,0.8,1,0,0,
+2026-12-31 10:00,github-actions,Tribunnews,ok,113,100.0,78.8,0.0,100.0,6.5,14,0,0,
+2026-12-31 10:00,github-actions,Suara.com,ok,356,100.0,10.1,0.0,100.0,5.0,10,0,0,
+2026-12-31 10:00,github-actions,Jawa Pos,ok,20,100.0,85.0,0.0,100.0,0.6,1,0,0,
+2026-12-31 10:00,github-actions,TVOne,ok,84,100.0,45.2,0.0,100.0,0.3,1,0,0,
+2026-12-31 10:00,github-actions,Metro TV,ok,108,100.0,87.0,0.0,100.0,12.2,1,0,0,
+2026-12-31 10:00,github-actions,Media Indonesia,ok,18,100.0,100.0,0.0,100.0,3.0,5,0,0,
+2026-12-31 10:00,github-actions,Katadata,ok,65,100.0,20.0,0.0,100.0,3.5,8,0,0,
+2026-12-31 10:00,github-actions,Bisnis.com,diblokir,0,,,,,0.1,1,1,1,HTTP 403 (ditolak situs)
+2026-12-31 10:00,github-actions,Tirto,ok,2,100.0,0.0,0.0,100.0,0.3,1,0,0,
