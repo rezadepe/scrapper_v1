@@ -1,11 +1,11 @@
 {
  "meta": {
   "label": "github-actions",
-  "waktu_wib": "2027-01-01 10:09",
+  "waktu_wib": "2027-01-02 09:54",
   "tema": "indonesia",
   "tanggal": [
-   "2026-12-30",
-   "2027-01-01"
+   "2026-12-31",
+   "2027-01-02"
   ],
   "commit": "bc022db",
   "python": "3.11.18"
@@ -16,7 +16,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 0.4,
+   "durasi_s": 1.1,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -30,12 +30,12 @@
      "parse": "2026-12-31 17:53:57"
     },
     {
-     "teks": "2026/12/31 18:47:22",
-     "parse": "2026-12-31 18:47:22"
+     "teks": "2027/01/01 21:15:04",
+     "parse": "2027-01-01 21:15:04"
     },
     {
-     "teks": "2026/12/30 21:39:41",
-     "parse": "2026-12-30 21:39:41"
+     "teks": "2026/12/31 12:40:03",
+     "parse": "2026-12-31 12:40:03"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -50,7 +50,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 10,
-   "durasi_s": 0.5,
+   "durasi_s": 0.6,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -60,16 +60,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2027/01/01 09:51:00",
-     "parse": "2027-01-01 09:51:00"
+     "teks": "2027/01/02 08:35:18",
+     "parse": "2027-01-02 08:35:18"
     },
     {
-     "teks": "2027/01/01 04:15:23",
-     "parse": "2027-01-01 04:15:23"
+     "teks": "2027/01/02 06:15:15",
+     "parse": "2027-01-02 06:15:15"
     },
     {
-     "teks": "2026/12/30 14:10:15",
-     "parse": "2026-12-30 14:10:15"
+     "teks": "2027/01/01 18:35:31",
+     "parse": "2027-01-01 18:35:31"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -81,44 +81,53 @@
   },
   {
    "sumber": "Detik",
-   "status": "ok",
+   "status": "menurun",
    "pesan": "",
    "jumlah_artikel": 11,
-   "durasi_s": 1.2,
+   "durasi_s": 9.2,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
-   "alasan": [],
+   "alasan": [
+    "Isi artikel berhasil hanya 66.7%"
+   ],
    "pct_tanggal_terbaca": 100.0,
    "pct_dalam_rentang": 100.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "Jumat, 01 Jan 2027 10:02 WIB",
-     "parse": "2027-01-01 10:02:05"
+     "teks": "Sabtu, 02 Jan 2027 09:45 WIB",
+     "parse": "2027-01-02 09:45:52"
     },
     {
-     "teks": "Jumat, 01 Jan 2027 10:00 WIB",
-     "parse": "2027-01-01 10:00:49"
+     "teks": "Sabtu, 02 Jan 2027 09:01 WIB",
+     "parse": "2027-01-02 09:01:26"
     },
     {
-     "teks": "Jumat, 01 Jan 2027 10:00 WIB",
-     "parse": "2027-01-01 10:00:08"
+     "teks": "Sabtu, 02 Jan 2027 09:00 WIB",
+     "parse": "2027-01-02 09:00:39"
     }
    ],
-   "pct_konten_berhasil": 100.0,
+   "pct_konten_berhasil": 66.7,
    "cara_isi": {
-    "selector": 3
+    "selector": 2
    },
    "penulis_terbaca": 2,
-   "contoh_gagal": []
+   "contoh_gagal": [
+    {
+     "link": "https://wolipop.detik.com/hijab-update/d-8823547/brand-hijab-terpopuler-2026-dari-pashmina-motif-hingga-bergo-instan-sporty",
+     "status": "jaringan",
+     "pesan": "ReadTimeout",
+     "sidik": null
+    }
+   ]
   },
   {
    "sumber": "Kompas",
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 20,
-   "durasi_s": 2.5,
+   "durasi_s": 1.3,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -128,16 +137,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "1 Januari 2027",
-     "parse": "2027-01-01 10:07:00"
+     "teks": "2 Januari 2027",
+     "parse": "2027-01-02 09:45:21"
     },
     {
-     "teks": "1 Januari 2027",
-     "parse": "2027-01-01 00:00:00"
+     "teks": "2 Januari 2027",
+     "parse": "2027-01-02 09:40:43"
     },
     {
-     "teks": "1 Januari 2027",
-     "parse": "2027-01-01 10:00:19"
+     "teks": "2 Januari 2027",
+     "parse": "2027-01-02 00:00:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -151,8 +160,8 @@
    "sumber": "Republika",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 12,
-   "durasi_s": 0.6,
+   "jumlah_artikel": 15,
+   "durasi_s": 0.7,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -162,16 +171,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2 jam yang lalu",
-     "parse": "2027-01-01 08:09:35.255037"
+     "teks": "02 January 2027, 06:47",
+     "parse": "2027-01-02 06:47:00"
     },
     {
-     "teks": "11 jam yang lalu",
-     "parse": "2026-12-31 23:09:35.255225"
+     "teks": "02 January 2027, 03:12",
+     "parse": "2027-01-02 03:12:00"
     },
     {
-     "teks": "13 jam yang lalu",
-     "parse": "2026-12-31 21:09:35.255336"
+     "teks": "01 January 2027, 22:00",
+     "parse": "2027-01-01 22:00:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -186,26 +195,26 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 21,
-   "durasi_s": 1.1,
+   "durasi_s": 0.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 33.3,
+   "pct_dalam_rentang": 38.1,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "31 Des 2026 19:00",
-     "parse": "2026-12-31 19:00:02"
+     "teks": "01 Jan 2027 20:35",
+     "parse": "2027-01-01 20:35:00"
     },
     {
-     "teks": "31 Des 2026 16:00",
-     "parse": "2026-12-31 16:00:10"
+     "teks": "01 Jan 2027 12:00",
+     "parse": "2027-01-01 12:00:59"
     },
     {
-     "teks": "31 Des 2026 15:30",
-     "parse": "2026-12-31 15:30:32"
+     "teks": "01 Jan 2027 10:30",
+     "parse": "2027-01-01 10:30:52"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -219,27 +228,27 @@
    "sumber": "Kumparan",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 101,
-   "durasi_s": 5.6,
+   "jumlah_artikel": 107,
+   "durasi_s": 5.5,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 14.9,
+   "pct_dalam_rentang": 21.5,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2027-01-01T05:00:06.478015+07:00",
-     "parse": "2027-01-01 05:00:06"
+     "teks": "2027-01-02T09:19:47.151499+07:00",
+     "parse": "2027-01-02 09:19:47"
     },
     {
-     "teks": "2027-01-01T05:00:06.282702+07:00",
-     "parse": "2027-01-01 05:00:06"
+     "teks": "2027-01-02T08:57:04.637473+07:00",
+     "parse": "2027-01-02 08:57:04"
     },
     {
-     "teks": "2026-12-31T23:37:18.703983+07:00",
-     "parse": "2026-12-31 23:37:18"
+     "teks": "2027-01-01T19:50:21.062145+07:00",
+     "parse": "2027-01-01 19:50:21"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -254,7 +263,7 @@
    "status": "diblokir",
    "pesan": "HTTP 403 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
    "jumlah_artikel": 0,
-   "durasi_s": 1.0,
+   "durasi_s": 0.9,
    "request_total": 2,
    "request_gagal": 2,
    "log": [
@@ -269,8 +278,8 @@
    "sumber": "The Conversation",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 2,
-   "durasi_s": 0.7,
+   "jumlah_artikel": 1,
+   "durasi_s": 0.5,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -280,19 +289,15 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "Diterbitkan: Desember 30, 2026",
-     "parse": "2026-12-30 15:04:19"
-    },
-    {
-     "teks": "Diterbitkan: Desember 30, 2026",
-     "parse": "2026-12-30 09:03:17"
+     "teks": "Diterbitkan: Januari 1, 2027",
+     "parse": "2027-01-01 10:15:34"
     }
    ],
    "pct_konten_berhasil": 100.0,
    "cara_isi": {
-    "selector": 2
+    "selector": 1
    },
-   "penulis_terbaca": 2,
+   "penulis_terbaca": 1,
    "contoh_gagal": []
   },
   {
@@ -300,30 +305,30 @@
    "status": "menurun",
    "pesan": "",
    "jumlah_artikel": 15,
-   "durasi_s": 0.9,
+   "durasi_s": 0.8,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [
-    "Jam terbit beda: daftar 2027-01-01 08:09:56.676113, halaman artikel 2027-01-01 02:32:27",
-    "Jam terbit beda: daftar 2027-01-01 06:09:56.676233, halaman artikel 2027-01-01 00:32:53",
-    "Jam terbit beda: daftar 2027-01-01 06:09:56.676337, halaman artikel 2027-01-01 00:26:15"
+    "Jam terbit beda: daftar 2027-01-02 04:55:01.610754, halaman artikel 2027-01-01 23:38:23",
+    "Jam terbit beda: daftar 2027-01-02 04:55:01.610883, halaman artikel 2027-01-01 23:24:56",
+    "Jam terbit beda: daftar 2027-01-02 03:55:01.610976, halaman artikel 2027-01-01 22:51:32"
    ],
    "pct_tanggal_terbaca": 100.0,
    "pct_dalam_rentang": 100.0,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "50 menit lalu",
-     "parse": "2027-01-01 09:19:56.675943"
+     "teks": "5 jam lalu",
+     "parse": "2027-01-02 04:55:01.610754"
     },
     {
-     "teks": "2 jam lalu",
-     "parse": "2027-01-01 08:09:56.676113"
+     "teks": "5 jam lalu",
+     "parse": "2027-01-02 04:55:01.610883"
     },
     {
-     "teks": "4 jam lalu",
-     "parse": "2027-01-01 06:09:56.676233"
+     "teks": "6 jam lalu",
+     "parse": "2027-01-02 03:55:01.610976"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -338,7 +343,7 @@
    "status": "diblokir",
    "pesan": "HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README)",
    "jumlah_artikel": 0,
-   "durasi_s": 0.9,
+   "durasi_s": 1.2,
    "request_total": 14,
    "request_gagal": 14,
    "log": [
@@ -354,27 +359,27 @@
    "sumber": "Suara.com",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 311,
-   "durasi_s": 4.3,
+   "jumlah_artikel": 295,
+   "durasi_s": 5.4,
    "request_total": 10,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 11.3,
+   "pct_dalam_rentang": 9.8,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
+     "teks": "2027-01-01T21:15:00+07:00",
+     "parse": "2027-01-01 21:15:00"
+    },
+    {
+     "teks": "2027-01-01T20:10:00+07:00",
+     "parse": "2027-01-01 20:10:00"
+    },
+    {
      "teks": "2026-12-31T22:45:00+07:00",
      "parse": "2026-12-31 22:45:00"
-    },
-    {
-     "teks": "2026-12-30T17:32:23+07:00",
-     "parse": "2026-12-30 17:32:23"
-    },
-    {
-     "teks": "2026-12-30T14:05:10+07:00",
-     "parse": "2026-12-30 14:05:10"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -389,7 +394,7 @@
    "status": "ok",
    "pesan": "",
    "jumlah_artikel": 20,
-   "durasi_s": 0.6,
+   "durasi_s": 1.3,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -399,16 +404,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2027-01-01 09:30:44",
-     "parse": "2027-01-01 09:30:44"
+     "teks": "2027-01-01 19:08:42",
+     "parse": "2027-01-01 19:08:42"
     },
     {
-     "teks": "2027-01-01 09:27:12",
-     "parse": "2027-01-01 09:27:12"
+     "teks": "2027-01-01 18:50:37",
+     "parse": "2027-01-01 18:50:37"
     },
     {
-     "teks": "2027-01-01 07:42:46",
-     "parse": "2027-01-01 07:42:46"
+     "teks": "2027-01-01 18:02:36",
+     "parse": "2027-01-01 18:02:36"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -422,27 +427,27 @@
    "sumber": "TVOne",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 80,
-   "durasi_s": 0.4,
+   "jumlah_artikel": 75,
+   "durasi_s": 0.7,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 38.8,
+   "pct_dalam_rentang": 29.3,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
-     "teks": "2026-12-31T23:08:52+07:00",
-     "parse": "2026-12-31 23:08:52"
+     "teks": "2027-01-01T22:46:28+07:00",
+     "parse": "2027-01-01 22:46:28"
     },
     {
-     "teks": "2026-12-31T22:03:26+07:00",
-     "parse": "2026-12-31 22:03:26"
+     "teks": "2027-01-01T22:03:43+07:00",
+     "parse": "2027-01-01 22:03:43"
     },
     {
-     "teks": "2026-12-31T21:36:49+07:00",
-     "parse": "2026-12-31 21:36:49"
+     "teks": "2027-01-01T16:24:34+07:00",
+     "parse": "2027-01-01 16:24:34"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -454,31 +459,45 @@
   },
   {
    "sumber": "Metro TV",
-   "status": "struktur_berubah",
-   "pesan": "semua sitemap tidak valid",
-   "jumlah_artikel": 0,
-   "durasi_s": 4.2,
+   "status": "ok",
+   "pesan": "",
+   "jumlah_artikel": 92,
+   "durasi_s": 4.9,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
-   "alasan": [
-    "semua sitemap tidak valid"
+   "alasan": [],
+   "pct_tanggal_terbaca": 100.0,
+   "pct_dalam_rentang": 59.8,
+   "pct_tanggal_masa_depan": 0.0,
+   "contoh_tanggal": [
+    {
+     "teks": "2027-01-02T07:03:42+07:00",
+     "parse": "2027-01-02 07:03:42"
+    },
+    {
+     "teks": "2027-01-02T05:10:39+07:00",
+     "parse": "2027-01-02 05:10:39"
+    },
+    {
+     "teks": "2027-01-02T01:09:56+07:00",
+     "parse": "2027-01-02 01:09:56"
+    }
    ],
-   "sidik": {
-    "url_akhir": "https://www.metrotvnews.com/sitemap/sitemap-news.xml",
-    "panjang": 794958,
-    "judul": null,
-    "wadah_paragraf": [],
-    "tag_article": []
-   }
+   "pct_konten_berhasil": 100.0,
+   "cara_isi": {
+    "selector": 3
+   },
+   "penulis_terbaca": 0,
+   "contoh_gagal": []
   },
   {
    "sumber": "Media Indonesia",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 24,
-   "durasi_s": 3.3,
-   "request_total": 6,
+   "jumlah_artikel": 14,
+   "durasi_s": 2.8,
+   "request_total": 5,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
@@ -487,16 +506,16 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
+     "teks": "2027-01-01T19:29:00+07:00",
+     "parse": "2027-01-01 19:29:00"
+    },
+    {
      "teks": "2027-01-01T05:30:00+07:00",
      "parse": "2027-01-01 05:30:00"
     },
     {
      "teks": "2027-01-01T03:16:00+07:00",
      "parse": "2027-01-01 03:16:00"
-    },
-    {
-     "teks": "2026-12-31T23:43:00+07:00",
-     "parse": "2026-12-31 23:43:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -510,16 +529,20 @@
    "sumber": "Katadata",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 63,
-   "durasi_s": 3.3,
+   "jumlah_artikel": 65,
+   "durasi_s": 3.9,
    "request_total": 8,
    "request_gagal": 0,
    "log": [],
    "alasan": [],
    "pct_tanggal_terbaca": 100.0,
-   "pct_dalam_rentang": 17.5,
+   "pct_dalam_rentang": 10.8,
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
+    {
+     "teks": "2027-01-01T15:57:00+07:00",
+     "parse": "2027-01-01 15:57:00"
+    },
     {
      "teks": "2026-12-29T12:11:00+07:00",
      "parse": "2026-12-29 12:11:00"
@@ -527,10 +550,6 @@
     {
      "teks": "2026-12-29T10:11:00+07:00",
      "parse": "2026-12-29 10:11:00"
-    },
-    {
-     "teks": "2026-12-28T17:26:00+07:00",
-     "parse": "2026-12-28 17:26:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
@@ -559,8 +578,8 @@
    "sumber": "Tirto",
    "status": "ok",
    "pesan": "",
-   "jumlah_artikel": 1,
-   "durasi_s": 0.4,
+   "jumlah_artikel": 2,
+   "durasi_s": 0.3,
    "request_total": 1,
    "request_gagal": 0,
    "log": [],
@@ -570,13 +589,17 @@
    "pct_tanggal_masa_depan": 0.0,
    "contoh_tanggal": [
     {
+     "teks": "2027-01-01",
+     "parse": "2027-01-01 00:00:00"
+    },
+    {
      "teks": "2026-12-31",
      "parse": "2026-12-31 00:00:00"
     }
    ],
    "pct_konten_berhasil": 100.0,
    "cara_isi": {
-    "selector": 1
+    "selector": 2
    },
    "penulis_terbaca": 1,
    "contoh_gagal": []

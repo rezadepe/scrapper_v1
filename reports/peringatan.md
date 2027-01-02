@@ -1,0 +1,2 @@
+- Antara: menurun (Jam terbit beda: daftar 2027-01-02 04:55:01.610754, halaman artikel 2027-01-01 23:38:23; Jam terbit beda: daftar 2027-01-02 04:55:01.610883, halaman artikel 2027-01-01 23:24:56; Jam terbit beda: daftar 2027-01-02 03:55:01.610976, halaman artikel 2027-01-01 22:51:32)
+- Tribunnews: diblokir (HTTP 202 (ditolak situs). Situs ini biasa menolak server cloud, tapi normal dari koneksi di Indonesia: jalankan aplikasi di komputer sendiri (caranya di README))
